@@ -841,17 +841,20 @@ function choosePlayer(player) {
     if (Object.values(squad).some(s => s.id === player.id)) return;
 
     squad[selectedSlot] = player;
-    selectedSlot = null;
+selectedSlot = null;
 
+if (Object.keys(squad).length === 11) {
+    benchMode = true;
+
+    document.getElementById("playersTitle").textContent =
+        "Выбор запасных";
+
+    renderPlayers(null);
     renderPitch();
+    return;
+}
 
-    if (Object.keys(squad).length === 11) {
-        benchMode = true;
-        document.getElementById("playersTitle").textContent =
-            "Выбор запасных";
-        renderPlayers(null);
-        return;
-    }
+renderPitch();
 
     document.getElementById("playersTitle").textContent = "Игрок выбран";
 
