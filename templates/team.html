@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -13,8 +14,9 @@
 
 body {
     margin: 0;
-    padding: 22px 16px 40px;
-    background: #090d18;
+    padding: 22px 14px 40px;
+    background:
+        radial-gradient(ellipse at top, #182438 0%, #090d18 55%);
     color: #fff;
     font-family: Arial, sans-serif;
 }
@@ -26,7 +28,7 @@ body {
 
 .header {
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
 }
 
 .logo {
@@ -38,7 +40,7 @@ body {
 
 h1 {
     margin: 10px 0 5px;
-    font-size: 30px;
+    font-size: 29px;
     font-weight: 900;
     letter-spacing: 1px;
 }
@@ -48,32 +50,42 @@ h1 {
     font-size: 12px;
 }
 
+/* TEAM STATISTICS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
 .score-card {
-    padding: 20px;
-    margin-bottom: 20px;
-    border: 1px solid #55472f;
+    min-width: 0;
+    padding: 17px 14px;
+    border: 1px solid rgba(242,206,131,0.25);
     border-radius: 16px;
-    background: linear-gradient(145deg, #202a39, #141c28);
+    background: linear-gradient(145deg, #202d40, #111a28);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.2);
 }
 
 .score-label {
-    color: #b8c0ce;
-    font-size: 11px;
+    color: #aeb9c9;
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 1px;
 }
 
 .score-value {
-    margin-top: 8px;
+    margin-top: 9px;
     color: #f2ce83;
-    font-size: 38px;
+    font-size: 34px;
     font-weight: 900;
 }
 
 .score-track {
-    height: 8px;
-    margin-top: 14px;
-    background: #0c121c;
+    height: 7px;
+    margin-top: 12px;
+    background: #090f19;
     border-radius: 10px;
     overflow: hidden;
 }
@@ -83,35 +95,59 @@ h1 {
     width: 0%;
     background: linear-gradient(90deg, #ff5263, #ffd166, #45e69a);
     border-radius: 10px;
+    transition: width 0.7s ease;
+}
+
+.score-caption {
+    margin-top: 7px;
+    color: #8190a5;
+    font-size: 10px;
+}
+
+/* SECTION HEADERS */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 2px 12px;
 }
 
 .section-title {
-    margin: 24px 0 12px;
     color: #f2ce83;
     font-size: 12px;
     font-weight: 900;
     letter-spacing: 1.5px;
 }
 
+.section-count {
+    color: #8997aa;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* FOOTBALL PITCH */
+
 .pitch {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-around;
-    min-height: 540px;
-    padding: 20px 10px;
-    margin-top: 12px;
+    gap: 12px;
+    min-height: 545px;
+    padding: 22px 5px;
     overflow: hidden;
-    border: 2px solid rgba(255,255,255,0.18);
-    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 18px;
     background:
         repeating-linear-gradient(
             0deg,
-            #17613f 0px,
-            #17613f 65px,
-            #1b7048 65px,
-            #1b7048 130px
+            #155437 0px,
+            #155437 65px,
+            #1b6843 65px,
+            #1b6843 130px
         );
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
 }
 
 .pitch::before {
@@ -120,7 +156,19 @@ h1 {
     left: 0;
     right: 0;
     top: 50%;
-    border-top: 2px solid rgba(255,255,255,0.3);
+    border-top: 2px solid rgba(255,255,255,0.25);
+}
+
+.pitch::after {
+    content: "";
+    position: absolute;
+    width: 105px;
+    height: 105px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 50%;
 }
 
 .pitch-row {
@@ -129,102 +177,213 @@ h1 {
     display: flex;
     justify-content: space-evenly;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    width: 100%;
 }
 
 .pitch-player {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 74px;
+    flex: 1;
     min-width: 0;
+    max-width: 90px;
     text-align: center;
 }
 
-.pitch-card {
+/* PLAYER CARD TYPES */
+
+.player-card-design {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 54px;
-    height: 66px;
-    border: 1px solid #e5c47e;
-    border-radius: 9px;
-    background: linear-gradient(145deg, #3b3425, #171d28);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    width: 53px;
+    height: 72px;
+    padding: 4px 2px;
+    border: 1px solid;
+    border-radius: 9px 9px 12px 12px;
+    box-shadow: 0 5px 13px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.pitch-rating {
-    color: #f2ce83;
-    font-size: 19px;
+.player-card-design:hover {
+    transform: translateY(-3px);
+}
+
+.gold {
+    border-color: #ffe5a1;
+    background: linear-gradient(145deg, #80632e, #493719 55%, #241d13);
+    box-shadow: 0 0 12px rgba(242,206,131,0.16);
+}
+
+.silver {
+    border-color: #e4e9f0;
+    background: linear-gradient(145deg, #778392, #414b5a 55%, #202936);
+}
+
+.bronze {
+    border-color: #d9a77d;
+    background: linear-gradient(145deg, #986744, #593a29 55%, #291e19);
+}
+
+.card-rating {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.gold .card-rating {
+    color: #fff0bd;
+}
+
+.silver .card-rating {
+    color: #ffffff;
+}
+
+.bronze .card-rating {
+    color: #ffe0c2;
+}
+
+.card-position {
+    margin-top: 5px;
+    color: rgba(255,255,255,0.9);
+    font-size: 9px;
     font-weight: 900;
 }
 
-.pitch-position {
-    margin-top: 3px;
-    color: #d8dce4;
-    font-size: 9px;
-    font-weight: 800;
+.card-divider {
+    width: 70%;
+    margin-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.3);
+}
+
+.card-tier {
+    margin-top: 4px;
+    font-size: 7px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.75);
 }
 
 .pitch-name {
     width: 100%;
     margin-top: 5px;
-    color: white;
-    font-size: 10px;
-    font-weight: 800;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.2;
     overflow-wrap: anywhere;
-    text-shadow: 0 1px 3px #000;
+    text-shadow: 0 2px 4px #000;
 }
 
-.player-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid #354052;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #202a39, #141c28);
+.nation-flag {
+    display: block;
+    width: 21px;
+    height: 14px;
+    margin-top: 4px;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
 }
 
-.rating {
+/* BENCH */
+
+.bench-section {
+    margin-top: 22px;
+    padding: 16px;
+    border: 1px solid rgba(242,206,131,0.22);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #202a39, #111a28);
+}
+
+.bench-header {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 43px;
-    height: 48px;
-    border: 1px solid #806638;
-    border-radius: 9px;
-    background: #30291d;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.bench-title {
     color: #f2ce83;
-    font-size: 19px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.bench-counter {
+    padding: 5px 10px;
+    border: 1px solid rgba(242,206,131,0.3);
+    border-radius: 20px;
+    background: rgba(242,206,131,0.1);
+    color: #f2ce83;
+    font-size: 11px;
     font-weight: 900;
 }
 
-.rating span {
-    margin-top: 3px;
-    font-size: 9px;
+.bench-players {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
 }
 
-.player-info {
+.bench-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     min-width: 0;
+    padding: 9px 4px 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    background: rgba(8,14,24,0.55);
+    transition: transform 0.2s ease;
 }
 
-.player-info strong {
-    display: block;
+.bench-card:hover {
+    transform: translateY(-3px);
+}
+
+.bench-card .player-card-design {
+    width: 49px;
+    height: 64px;
+}
+
+.bench-card .card-rating {
+    font-size: 18px;
+}
+
+.bench-position {
+    margin-top: 7px;
+    color: #f2ce83;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+}
+
+.bench-name {
+    width: 100%;
+    margin-top: 6px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
     overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
+.bench-empty,
+.empty {
+    grid-column: 1 / -1;
+    padding: 22px 10px;
+    border: 1px solid #354052;
+    border-radius: 12px;
+    color: #aab4c4;
+    text-align: center;
     font-size: 12px;
 }
 
-.player-info span {
-    display: block;
-    margin-top: 5px;
-    color: #9daabd;
-    font-size: 10px;
-}
+/* BUTTONS */
 
 .match-button {
     width: 100%;
@@ -238,17 +397,16 @@ h1 {
     font-weight: 900;
     letter-spacing: 1px;
     cursor: pointer;
+    box-shadow: 0 5px 18px rgba(184,139,67,0.2);
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-.empty {
-    padding: 25px;
-    border: 1px solid #354052;
-    border-radius: 12px;
-    color: #aab4c4;
-    text-align: center;
-    font-size: 13px;
+.match-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
 }
-    .back-button {
+
+.back-button {
     width: 100%;
     margin-top: 10px;
     padding: 14px;
@@ -260,81 +418,37 @@ h1 {
     font-weight: 800;
     cursor: pointer;
 }
-    .bench-section {
-    margin-top: 22px;
-    padding: 16px;
-    border: 1px solid #55472f;
-    border-radius: 16px;
-    background: linear-gradient(145deg, #202a39, #141c28);
-}
 
-.bench-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-}
+/* MOBILE */
 
-.bench-title {
-    color: #f2ce83;
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-}
+@media (max-width: 380px) {
+    body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
 
-.bench-counter {
-    color: #f2ce83;
-    font-size: 12px;
-    font-weight: 800;
-}
+    .pitch {
+        min-height: 510px;
+        padding-left: 2px;
+        padding-right: 2px;
+        gap: 10px;
+    }
 
-.bench-players {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
-}
+    .player-card-design {
+        width: 47px;
+        height: 66px;
+    }
 
-.bench-card {
-    min-width: 0;
-    padding: 10px 4px;
-    text-align: center;
-    border: 1px solid #354052;
-    border-radius: 10px;
-    background: #182333;
-}
+    .pitch-name {
+        font-size: 8px;
+    }
 
-.bench-rating {
-    color: #f2ce83;
-    font-size: 19px;
-    font-weight: 900;
-}
-
-.bench-position {
-    margin-top: 3px;
-    color: #91a2b8;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-.bench-name {
-    margin-top: 6px;
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.bench-empty {
-    grid-column: 1 / -1;
-    padding: 15px 5px;
-    color: #8d99aa;
-    text-align: center;
-    font-size: 12px;
-}
-
-@media (max-width: 360px) {
     .bench-players {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .score-value {
+        font-size: 30px;
     }
 }
 </style>
@@ -349,43 +463,54 @@ h1 {
         <div class="subtitle">Твой состав готов к испытанию</div>
     </header>
 
-    <section class="score-card">
-        <div class="score-label">ОБЩАЯ СЫГРАННОСТЬ</div>
-        <div class="score-value" id="score">0 / 100</div>
-        <div class="score-track">
-            <div class="score-fill" id="scoreFill"></div>
-        </div>
-    </section>
-    <section class="score-card">
-    <div class="score-label">ОБЩИЙ РЕЙТИНГ КОМАНДЫ</div>
-    <div class="score-value" id="teamRating">0</div>
-    <div class="subtitle">Средний рейтинг основных 11 игроков</div>
-</section>
+    <div class="stats-grid">
 
-    <div class="section-title">ОСНОВНОЙ СОСТАВ</div>
+        <section class="score-card">
+            <div class="score-label">СЫГРАННОСТЬ</div>
+            <div class="score-value" id="score">0 / 100</div>
+            <div class="score-track">
+                <div class="score-fill" id="scoreFill"></div>
+            </div>
+            <div class="score-caption">Химия команды</div>
+        </section>
 
-<section class="pitch" id="pitch"></section>
+        <section class="score-card">
+            <div class="score-label">РЕЙТИНГ КОМАНДЫ</div>
+            <div class="score-value" id="teamRating">0</div>
+            <div class="score-caption">Средний рейтинг 11 игроков</div>
+        </section>
+
+    </div>
+
+    <div class="section-heading">
+        <div class="section-title">ОСНОВНОЙ СОСТАВ</div>
+        <div class="section-count" id="mainCounter">11 ИГРОКОВ</div>
+    </div>
+
+    <section class="pitch" id="pitch"></section>
+
     <section class="bench-section">
 
-    <div class="bench-header">
-        <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
-        <div class="bench-counter" id="benchCounter">0 / 7</div>
-    </div>
-
-    <div class="bench-players" id="benchPlayers">
-        <div class="bench-empty">
-            Здесь появятся твои запасные игроки
+        <div class="bench-header">
+            <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
+            <div class="bench-counter" id="benchCounter">0 / 7</div>
         </div>
-    </div>
 
-</section>
+        <div class="bench-players" id="benchPlayers">
+            <div class="bench-empty">
+                Здесь появятся твои запасные игроки
+            </div>
+        </div>
+
+    </section>
 
     <button class="match-button" onclick="startMatch()">
         ⚽ ПЕРЕЙТИ К МАТЧУ
     </button>
+
     <button class="back-button" onclick="goBack()">
-    ← ВЕРНУТЬСЯ К СОСТАВУ
-</button>
+        ← ВЕРНУТЬСЯ К СОСТАВУ
+    </button>
 
 </div>
 
@@ -393,25 +518,161 @@ h1 {
 const squad = JSON.parse(
     sessionStorage.getItem("fcDraftSquad") || "{}"
 );
-    const benchPlayers = JSON.parse(
+
+const benchPlayers = JSON.parse(
     sessionStorage.getItem("fcDraftBench") || "[]"
 );
 
-const score = Number(
-    sessionStorage.getItem("fcDraftChemistryScore") || 0
+const score = Math.max(
+    0,
+    Math.min(
+        100,
+        Number(sessionStorage.getItem("fcDraftChemistryScore") || 0)
+    )
 );
+
+/* NATIONAL FLAGS */
+
+function getNationFlag(nation) {
+    const flags = {
+        france: "fr",
+        brazil: "br",
+        england: "gb",
+        norway: "no",
+        egypt: "eg",
+        belgium: "be",
+        spain: "es",
+        netherlands: "nl",
+        morocco: "ma",
+        south_korea: "kr",
+        uruguay: "uy",
+        germany: "de",
+        argentina: "ar",
+        portugal: "pt",
+        italy: "it",
+        ivory_coast: "ci",
+        switzerland: "ch",
+        slovenia: "si",
+        scotland: "gb",
+        croatia: "hr",
+        algeria: "dz",
+        georgia: "ge",
+        colombia: "co",
+        poland: "pl",
+        serbia: "rs",
+        nigeria: "ng",
+        cameroon: "cm",
+        costa_rica: "cr",
+        ecuador: "ec",
+        burkina_faso: "bf",
+        ukraine: "ua",
+        ghana: "gh",
+        denmark: "dk",
+        bosnia: "ba",
+        zambia: "zm",
+        jamaica: "jm",
+        usa: "us",
+        japan: "jp",
+        turkey: "tr",
+        ireland: "ie",
+        canada: "ca",
+        guinea: "gn",
+        russia: "ru"
+    };
+
+    const code = flags[String(nation || "").toLowerCase()];
+
+    if (!code) {
+        return '<span class="nation-flag">🌍</span>';
+    }
+
+    return `
+        <img
+            class="nation-flag"
+            src="https://flagcdn.com/w40/${code}.png"
+            alt="${String(nation).replace(/[&<>"']/g, "")}"
+            loading="lazy"
+        >
+    `;
+}
+
+/* PLAYER CARD STYLE */
+
+function getCardTier(rating) {
+    const value = Number(rating) || 0;
+
+    if (value >= 85) {
+        return {
+            className: "gold",
+            label: "GOLD"
+        };
+    }
+
+    if (value >= 75) {
+        return {
+            className: "silver",
+            label: "SILVER"
+        };
+    }
+
+    return {
+        className: "bronze",
+        label: "BRONZE"
+    };
+}
+
+function createPlayerCard(player, position) {
+    const tier = getCardTier(player.rating);
+
+    const card = document.createElement("div");
+    card.className = `player-card-design ${tier.className}`;
+
+    const rating = document.createElement("div");
+    rating.className = "card-rating";
+    rating.textContent = player.rating ?? "0";
+
+    const playerPosition = document.createElement("div");
+    playerPosition.className = "card-position";
+    playerPosition.textContent = position || "";
+
+    const divider = document.createElement("div");
+    divider.className = "card-divider";
+
+    const tierLabel = document.createElement("div");
+    tierLabel.className = "card-tier";
+    tierLabel.textContent = tier.label;
+
+    card.append(
+        rating,
+        playerPosition,
+        divider,
+        tierLabel
+    );
+
+    return card;
+}
+
+function createPlayerName(player, className) {
+    const name = document.createElement("div");
+    name.className = className;
+    name.textContent = player.name || "Футболист";
+    return name;
+}
+
+/* CHEMISTRY */
 
 document.getElementById("score").textContent =
     score + " / 100";
 
 document.getElementById("scoreFill").style.width =
     score + "%";
-    const teamRating = playersRating();
+
+/* TEAM RATING */
+
+const mainPlayers = Object.values(squad);
 
 function playersRating() {
-    const mainPlayers = Object.values(squad);
-
-    if (mainPlayers.length === 0) return 0;
+    if (mainPlayers.length === 0) return "0";
 
     const total = mainPlayers.reduce(
         (sum, player) => sum + Number(player.rating || 0),
@@ -421,7 +682,13 @@ function playersRating() {
     return (total / mainPlayers.length).toFixed(1);
 }
 
-document.getElementById("teamRating").textContent = teamRating;
+document.getElementById("teamRating").textContent =
+    playersRating();
+
+document.getElementById("mainCounter").textContent =
+    mainPlayers.length + " ИГРОКОВ";
+
+/* MAIN SQUAD */
 
 const pitchElement = document.getElementById("pitch");
 
@@ -436,7 +703,7 @@ if (players.length === 0) {
 
     players.forEach(([slot, player]) => {
         const parts = slot.split("_");
-        const row = parts[1];
+        const row = parts[1] || "0";
 
         if (!rows[row]) {
             rows[row] = [];
@@ -445,7 +712,7 @@ if (players.length === 0) {
         rows[row].push({
             slot: slot,
             player: player,
-            order: Number(parts[2])
+            order: Number(parts[2]) || 0
         });
     });
 
@@ -465,20 +732,25 @@ if (players.length === 0) {
                     const playerElement = document.createElement("div");
                     playerElement.className = "pitch-player";
 
-                    playerElement.innerHTML = `
-                        <div class="pitch-card">
-                            <div class="pitch-rating">
-                                ${item.player.rating}
-                            </div>
-                            <div class="pitch-position">
-                                ${position}
-                            </div>
-                        </div>
+                    const card = createPlayerCard(
+                        item.player,
+                        position
+                    );
 
-                        <div class="pitch-name">
-                            ${item.player.name}
-                        </div>
-                    `;
+                    const name = createPlayerName(
+                        item.player,
+                        "pitch-name"
+                    );
+
+                    const flagContainer = document.createElement("div");
+                    flagContainer.innerHTML =
+                        getNationFlag(item.player.nation);
+
+                    playerElement.append(
+                        card,
+                        name,
+                        flagContainer
+                    );
 
                     rowElement.appendChild(playerElement);
                 });
@@ -486,6 +758,9 @@ if (players.length === 0) {
             pitchElement.appendChild(rowElement);
         });
 }
+
+/* SUBSTITUTE BENCH */
+
 const benchElement = document.getElementById("benchPlayers");
 const benchCounter = document.getElementById("benchCounter");
 
@@ -499,29 +774,64 @@ const benchRoles = [
     "НАП"
 ];
 
-benchCounter.textContent = benchPlayers.length + " / 7";
+benchCounter.textContent =
+    benchPlayers.length + " / 7";
 
 if (benchPlayers.length === 0) {
+
     benchElement.innerHTML = `
         <div class="bench-empty">
             Запасные игроки не найдены
         </div>
     `;
+
 } else {
-    benchElement.innerHTML = benchPlayers.map((player, index) => `
-        <div class="bench-card">
-            <div class="bench-rating">${player.rating}</div>
-            <div class="bench-position">${benchRoles[index] || ""}</div>
-            <div class="bench-name">${player.name}</div>
-        </div>
-    `).join("");
+
+    benchPlayers.forEach((player, index) => {
+
+        const benchCard = document.createElement("div");
+        benchCard.className = "bench-card";
+
+        const card = createPlayerCard(
+            player,
+            benchRoles[index] || ""
+        );
+
+        const name = createPlayerName(
+            player,
+            "bench-name"
+        );
+
+        const flagContainer = document.createElement("div");
+        flagContainer.innerHTML =
+            getNationFlag(player.nation);
+
+        const role = document.createElement("div");
+        role.className = "bench-position";
+        role.textContent = benchRoles[index] || "";
+
+        benchCard.append(
+            card,
+            role,
+            name,
+            flagContainer
+        );
+
+        benchElement.appendChild(benchCard);
+    });
 }
+
+/* NAVIGATION */
+
 function startMatch() {
     window.location.href = "/match";
 }
-    function goBack() {
+
+function goBack() {
     window.location.href = "/players";
 }
 </script>
+
 </body>
 </html>
+```
