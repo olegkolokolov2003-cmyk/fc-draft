@@ -7,201 +7,136 @@
 <meta name="theme-color" content="#090b10">
 <title>FC DRAFT — Состав</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:18px 14px 35px;background:#090b10;color:#f5f6f8;font-family:Manrope,sans-serif}
-.app{max-width:500px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.back{border:1px solid #29313d;background:#151b24;color:white;border-radius:10px;padding:10px 14px;font-weight:700}
-.step{font-size:10px;color:#e7bd68;font-weight:800;letter-spacing:1.5px}
-h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin:0 0 8px;text-transform:uppercase}
-.subtitle{font-size:11px;color:#929bad;line-height:1.6;margin:0 0 20px}
-.progress{height:5px;background:#202733;border-radius:10px;overflow:hidden;margin-bottom:8px}
-.progress-fill{height:100%;width:0;background:#e7bd68;transition:.2s}
-.progress-text{display:flex;justify-content:space-between;font-size:10px;color:#929bad;margin-bottom:18px}
-.pitch{position:relative;background:linear-gradient(145deg,#17432f,#0e2b20);border:1px solid #467353;border-radius:15px;padding:18px 8px;min-height:450px;overflow:hidden}
-.pitch:before{content:"";position:absolute;inset:10px;border:1px solid #ffffff35;border-radius:8px;pointer-events:none}
-.pitch:after{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:1px solid #ffffff35;pointer-events:none}
-.center-circle{position:absolute;width:85px;height:85px;border:1px solid #ffffff35;border-radius:50%;left:calc(50% - 42px);top:calc(50% - 42px);pointer-events:none}
-.rows{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-height:410px;gap:12px}
-.line{display:flex;justify-content:center;align-items:center;gap:7px}
-.slot{width:64px;min-height:83px;border:1px dashed #ffffff70;border-radius:9px;background:#071b13aa;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;cursor:pointer}
-.slot:active{transform:scale(.96)}
-.slot.selected{border:1px solid #e7bd68;background:#493a1b}
-.slot .pos{font-size:9px;color:#e7bd68;font-weight:900}
-.slot .rating{font-family:'Barlow Condensed';font-size:20px;font-weight:900}
-.slot .name{font-size:8px;text-align:center;line-height:1.2;max-width:60px;overflow:hidden}
-.slot .empty{font-size:23px;color:#d4d8d2}
-.pitch-label{text-align:center;color:#ffffff55;font-size:9px;letter-spacing:2px;margin-top:8px}
-.section{font-family:'Barlow Condensed';font-size:23px;font-weight:800;margin:23px 0 12px}
-.players{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.player{display:flex;align-items:center;gap:10px;padding:11px;background:#151c27;border:1px solid #293342;border-radius:12px;color:white;text-align:left;cursor:pointer}
-.player:active{transform:scale(.98)}
-.player:disabled{opacity:.35;cursor:not-allowed}
-.card-rating{width:43px;height:57px;flex-shrink:0;border:1px solid #cba85d;border-radius:7px;background:linear-gradient(145deg,#8b713a,#302819);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff0c4}
-.card-rating strong{font-family:'Barlow Condensed';font-size:23px;line-height:1}
-.card-rating span{font-size:8px;font-weight:900}
-.player-info{min-width:0}
-.player-info strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-info span{display:block;font-size:9px;color:#929bad;margin-top:4px}
-.empty-state{grid-column:1/-1;color:#929bad;font-size:11px;text-align:center;padding:20px;background:#151c27;border-radius:12px}
-.confirm{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(100deg,#d9ad57,#f2d18a);color:#17150f;font-weight:900;letter-spacing:1px;font-size:12px}
-.confirm:disabled{opacity:.4}
-.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#252d39;border:1px solid #536071;color:white;padding:12px 18px;border-radius:10px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:10}
-.toast.show{opacity:1}
-@media(max-width:370px){.slot{width:56px}.players{grid-template-columns:1fr}}
-/* Новая компактная сетка выбора игроков */
-#playersList {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    max-width: 440px;
-    margin: 18px auto;
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
-#playersList .player {
-    width: 100%;
-    min-width: 0;
-    min-height: 82px;
-    padding: 12px;
+body {
+    margin: 0;
+    padding: 18px 14px 35px;
+    background: #090b10;
+    color: #f5f6f8;
+    font-family: Manrope, sans-serif;
+}
+
+.app {
+    max-width: 500px;
+    margin: auto;
+}
+
+.top {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    text-align: left;
-    border: 1px solid #354052;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #202a39, #141c28);
-    color: #fff;
+    margin-bottom: 24px;
+}
+
+.back {
+    border: 1px solid #29313d;
+    background: #151b24;
+    color: white;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
     cursor: pointer;
+}
+
+.step {
+    font-size: 10px;
+    color: #e7bd68;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 35px;
+    line-height: 1;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    font-size: 11px;
+    color: #929bad;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+/* PROGRESS */
+
+.progress {
+    height: 5px;
+    background: #202733;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: #e7bd68;
     transition: .2s;
 }
 
-#playersList .player:active {
-    transform: scale(.97);
-    border-color: #e4bd70;
-}
- #playersList .card-rating {
-    width: 42px;
-    min-width: 42px;
-    height: 48px;
+.progress-text {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #30291d;
-    border: 1px solid #806638;
-    border-radius: 9px;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #929bad;
+    margin-bottom: 18px;
 }
 
-#playersList .card-rating strong {
+/* LIVE TEAM STATISTICS */
+
+.live-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.live-stat {
+    min-width: 0;
+    padding: 13px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+    border: 1px solid #55472f;
+    border-radius: 13px;
+}
+
+.live-stat-label {
+    color: #b8c0ce;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.live-stat-value {
+    margin-top: 7px;
     color: #f2ce83;
-    font-size: 19px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 27px;
+    font-weight: 900;
     line-height: 1;
-    font-weight: 900;
 }
 
-#playersList .card-rating span {
-    color: #c9b17e;
-    font-size: 9px;
+.live-stat-caption {
     margin-top: 5px;
-}
-
-#playersList .player-info strong {
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-#playersList .player-info span {
-    color: #aab4c4;
+    color: #8290a3;
     font-size: 9px;
-    letter-spacing: .5px;
-}
- .slot.filled {
-    background: linear-gradient(145deg, #332b1c, #1d2430);
-    border: 1px solid #b89451;
-    box-shadow: 0 0 12px rgba(218, 177, 97, 0.12);
 }
 
-.slot.filled .rating {
-    color: #f2ce83;
-    font-weight: 900;
-}
+/* CHEMISTRY */
 
-.slot.filled .name {
-    color: #fff;
-    font-weight: 800;
-}
-
-.slot.selected {
-    border: 2px solid #f2ce83;
-    box-shadow: 0 0 15px rgba(242, 206, 131, 0.3);
-}
- .pitch {
-    position: relative;
-    overflow: hidden;
-}
-
-.chemistry-lines {
-    position: absolute;
-    inset: 0;
+.chemistry-panel {
     width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-    overflow: visible;
-}
-
-.rows {
-    position: relative;
-    z-index: 2;
-}
-
-.chemistry-lines line {
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    opacity: .9;
-}
-
-.chemistry-lines .red {
-    stroke: #ff5263;
-}
-
-.chemistry-lines .yellow {
-    stroke: #ffd166;
-}
-
-.chemistry-lines .green {
-    stroke: #45e69a;
-}
- .chemistry-lines line {
-    stroke-width: 3;
-    stroke-linecap: round;
-    opacity: .95;
-    filter: drop-shadow(0 0 3px currentColor);
-    transition: opacity .25s ease;
-}
-
-.chemistry-lines .green {
-    stroke: #45e69a;
-    color: #45e69a;
-}
-
-.chemistry-lines .yellow {
-    stroke: #ffd166;
-    color: #ffd166;
-}
-
-.chemistry-lines .red {
-    stroke: #ff5263;
-    color: #ff5263;
-}
- .chemistry-panel {
-    width: 100%;
-    max-width: 440px;
-    margin: 14px auto 20px;
+    margin: 0 auto 18px;
     padding: 14px 16px;
     background: linear-gradient(145deg, #202a39, #141c28);
     border: 1px solid #55472f;
@@ -243,23 +178,208 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     border-radius: 10px;
     transition: width .4s ease;
 }
-    .nation-flag {
-    display: inline-block;
-    width: 28px;
-    height: 20px;
+
+/* PITCH */
+
+.pitch {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #17432f, #0e2b20);
+    border: 1px solid #467353;
+    border-radius: 15px;
+    padding: 18px 8px;
+    min-height: 450px;
+}
+
+.pitch:before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid #ffffff35;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.pitch:after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    border-top: 1px solid #ffffff35;
+    pointer-events: none;
+}
+
+.center-circle {
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    border: 1px solid #ffffff35;
+    border-radius: 50%;
+    left: calc(50% - 42px);
+    top: calc(50% - 42px);
+    pointer-events: none;
+}
+
+.rows {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 410px;
+    gap: 12px;
+}
+
+.line {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+}
+
+/* PLAYER SLOTS */
+
+.slot {
+    width: 64px;
+    min-height: 91px;
+    border: 1px dashed #ffffff70;
+    border-radius: 9px;
+    background: #071b13aa;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 2px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.slot:active {
+    transform: scale(.96);
+}
+
+.slot.selected {
+    border: 2px solid #f2ce83;
+    box-shadow: 0 0 15px rgba(242,206,131,.3);
+    background: #493a1b;
+}
+
+.slot.filled {
+    background: linear-gradient(145deg, #332b1c, #1d2430);
+    border: 1px solid #b89451;
+    box-shadow: 0 0 12px rgba(218,177,97,.12);
+}
+
+.slot .pos {
+    font-size: 9px;
+    color: #e7bd68;
+    font-weight: 900;
+}
+
+.slot .rating {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+    line-height: 1;
+    color: #f2ce83;
+    margin-top: 3px;
+}
+
+.slot .name {
+    font-size: 8px;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 60px;
+    overflow-wrap: anywhere;
+    margin-top: 3px;
+    color: #fff;
+    font-weight: 800;
+}
+
+.slot .empty {
+    font-size: 23px;
+    color: #d4d8d2;
+}
+
+.slot .nation-flag {
+    width: 19px;
+    height: 13px;
+    margin-top: 4px;
+}
+
+.pitch-label {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #ffffff55;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+}
+
+/* CHEMISTRY LINES */
+
+.chemistry-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.chemistry-lines line {
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: .95;
+    filter: drop-shadow(0 0 3px currentColor);
+    transition: opacity .25s ease;
+}
+
+.chemistry-lines .green {
+    stroke: #45e69a;
+    color: #45e69a;
+}
+
+.chemistry-lines .yellow {
+    stroke: #ffd166;
+    color: #ffd166;
+}
+
+.chemistry-lines .red {
+    stroke: #ff5263;
+    color: #ff5263;
+}
+
+/* FLAGS */
+
+.nation-flag {
+    display: block;
+    width: 25px;
+    height: 17px;
     object-fit: cover;
     border-radius: 3px;
-    margin-top: 5px;
+    margin: 4px auto 0;
     vertical-align: middle;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 1px 4px rgba(0,0,0,.4);
 }
-    /* BENCH SECTION */
+
+.nation-unknown {
+    display: block;
+    font-size: 15px;
+    margin-top: 3px;
+}
+
+/* BENCH */
 
 .bench-section {
     margin-top: 22px;
     padding: 16px;
     background: linear-gradient(145deg, #151d2b, #0d1420);
-    border: 1px solid rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,.09);
     border-radius: 18px;
 }
 
@@ -278,9 +398,9 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
 }
 
 .bench-counter {
-    color: #ffffff;
-    background: rgba(231,189,105,0.13);
-    border: 1px solid rgba(231,189,105,0.3);
+    color: #fff;
+    background: rgba(231,189,105,.13);
+    border: 1px solid rgba(231,189,105,.3);
     border-radius: 20px;
     padding: 5px 10px;
     font-size: 12px;
@@ -306,25 +426,23 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     padding: 10px 5px;
     text-align: center;
     background: linear-gradient(160deg, #27364b, #182333);
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,.1);
     border-radius: 12px;
-}
-    .bench-card.bench-selected {
-    border: 2px solid #e7bd69;
-    background: linear-gradient(160deg, #59482b, #27364b);
-    box-shadow: 0 0 14px rgba(231,189,105,0.3);
-    transform: translateY(-3px);
     cursor: pointer;
+    transition: .2s ease;
 }
 
-.bench-card {
-    cursor: pointer;
-    transition: 0.2s ease;
+.bench-card.bench-selected {
+    border: 2px solid #e7bd69;
+    background: linear-gradient(160deg, #59482b, #27364b);
+    box-shadow: 0 0 14px rgba(231,189,105,.3);
+    transform: translateY(-3px);
 }
 
 .bench-card .bench-rating {
     color: #e7bd69;
-    font-size: 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
     font-weight: 900;
 }
 
@@ -340,6 +458,7 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     font-weight: 700;
     margin-top: 7px;
     overflow-wrap: anywhere;
+    line-height: 1.2;
 }
 
 .bench-card .nation-flag {
@@ -347,45 +466,236 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     margin: 6px auto 0;
 }
 
-@media (max-width: 380px) {
-    .bench-players {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+/* PLAYER SELECTION */
+
+.section {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 23px 0 12px;
 }
-  .slot.swap-target {
-    border: 2px solid rgba(231,189,105,0.8);
-    box-shadow: 0 0 12px rgba(231,189,105,0.25);
+
+.players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 82px;
+    padding: 11px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+    border: 1px solid #354052;
+    border-radius: 12px;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.player:active {
+    transform: scale(.97);
+    border-color: #e4bd70;
+}
+
+.player:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.card-rating {
+    width: 43px;
+    height: 57px;
+    flex-shrink: 0;
+    border: 1px solid #cba85d;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #8b713a, #302819);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff0c4;
+}
+
+.card-rating strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.card-rating span {
+    font-size: 8px;
+    font-weight: 900;
+    margin-top: 4px;
+}
+
+.player-info {
+    min-width: 0;
+}
+
+.player-info strong {
+    display: block;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-info .nation-flag {
+    width: 22px;
+    height: 15px;
+    margin: 5px 0 0;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    color: #929bad;
+    font-size: 11px;
+    text-align: center;
+    padding: 20px;
+    background: #151c27;
+    border-radius: 12px;
+}
+
+/* SWAP */
+
+.slot.swap-target {
+    border: 2px solid rgba(231,189,105,.8);
+    box-shadow: 0 0 12px rgba(231,189,105,.25);
     cursor: pointer;
     animation: swapPulse 1.5s infinite;
 }
 
 @keyframes swapPulse {
     0%, 100% {
-        box-shadow: 0 0 5px rgba(231,189,105,0.2);
+        box-shadow: 0 0 5px rgba(231,189,105,.2);
     }
     50% {
-        box-shadow: 0 0 15px rgba(231,189,105,0.55);
+        box-shadow: 0 0 15px rgba(231,189,105,.55);
     }
-}  
+}
+
+/* BUTTONS */
+
+.confirm {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #d9ad57, #f2d18a);
+    color: #17150f;
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.confirm:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #252d39;
+    border: 1px solid #536071;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+/* MOBILE */
+
+@media(max-width: 380px) {
+    body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .slot {
+        width: 56px;
+    }
+
+    .players {
+        grid-template-columns: 1fr;
+    }
+
+    .bench-players {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .live-stat-value {
+        font-size: 24px;
+    }
+}
 </style>
 </head>
+
 <body>
+
 <main class="app">
+
 <header class="top">
-<button class="back" onclick="goBack()">← Назад</button>
-<div class="step">ЭТАП 02 / 05</div>
+    <button class="back" onclick="goBack()">← Назад</button>
+    <div class="step">ЭТАП 02 / 05</div>
 </header>
 
 <div class="step">FC DRAFT · SQUAD BUILDER</div>
-<h1>Собери свою<br>команду</h1>
-<p class="subtitle">Нажми на позицию на поле, затем выбери подходящего футболиста.</p>
 
-<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
-<div class="progress-text">
-<span>ЗАПОЛНЕНИЕ СОСТАВА</span>
-<strong id="progressText">0 / 11</strong>
+<h1>Собери свою<br>команду</h1>
+
+<p class="subtitle">
+    Нажми на позицию на поле, затем выбери подходящего футболиста.
+</p>
+
+<div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
 </div>
- <div class="chemistry-panel">
+
+<div class="progress-text">
+    <span>ЗАПОЛНЕНИЕ СОСТАВА</span>
+    <strong id="progressText">0 / 11</strong>
+</div>
+
+<!-- РЕЙТИНГ И СЫГРАННОСТЬ ВО ВРЕМЯ СБОРКИ -->
+
+<div class="live-stats">
+
+    <div class="live-stat">
+        <div class="live-stat-label">РЕЙТИНГ КОМАНДЫ</div>
+        <div class="live-stat-value" id="teamRating">0.0</div>
+        <div class="live-stat-caption">Средний рейтинг основного состава</div>
+    </div>
+
+    <div class="live-stat">
+        <div class="live-stat-label">ВЫБРАНО ИГРОКОВ</div>
+        <div class="live-stat-value" id="selectedCount">0 / 11</div>
+        <div class="live-stat-caption">Основной состав</div>
+    </div>
+
+</div>
+
+<div class="chemistry-panel">
+
     <div class="chemistry-header">
         <span>СЫГРАННОСТЬ КОМАНДЫ</span>
         <strong id="chemistryScore">0 / 100</strong>
@@ -394,17 +704,23 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     <div class="chemistry-progress">
         <div class="chemistry-progress-fill" id="chemistryScoreFill"></div>
     </div>
+
 </div>
 
 <section class="pitch">
-<div class="center-circle"></div>
 
-<svg class="chemistry-lines" id="chemistryLines"></svg>
+    <div class="center-circle"></div>
 
-<div class="rows" id="pitchRows"></div>
-<div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
+    <svg class="chemistry-lines" id="chemistryLines"></svg>
+
+    <div class="rows" id="pitchRows"></div>
+
+    <div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
+
 </section>
- <section class="bench-section">
+
+<section class="bench-section">
+
     <div class="bench-header">
         <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
         <div class="bench-counter" id="benchCounter">0 / 7</div>
@@ -415,27 +731,59 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
             Здесь появятся твои запасные игроки
         </div>
     </div>
+
 </section>
 
 <div class="section" id="playersTitle">Выбери вратаря</div>
+
 <div class="players" id="playersList"></div>
 
-<button class="confirm" id="confirmButton" onclick="finishSquad()" disabled>ПОДТВЕРДИТЬ СОСТАВ →</button>
+<button class="confirm" id="confirmButton" onclick="finishSquad()" disabled>
+    ПОДТВЕРДИТЬ СОСТАВ →
+</button>
+
 </main>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const tg = window.Telegram.WebApp;
+
 tg.ready();
 tg.expand();
 
-const formation = sessionStorage.getItem("fcDraftFormation") || "4-3-3";
+const formation =
+    sessionStorage.getItem("fcDraftFormation") || "4-3-3";
 
 const formations = {
- "4-3-3": [["LW","ST","RW"],["CM","CM","CM"],["LB","CB","CB","RB"],["GK"]],
- "4-4-2": [["ST","ST"],["LM","CM","CM","RM"],["LB","CB","CB","RB"],["GK"]],
- "4-2-3-1": [["ST"],["LAM","CAM","RAM"],["CDM","CDM"],["LB","CB","CB","RB"],["GK"]],
- "3-5-2": [["ST","ST"],["LM","CM","CAM","CM","RM"],["CB","CB","CB"],["GK"]]
+    "4-3-3": [
+        ["LW","ST","RW"],
+        ["CM","CM","CM"],
+        ["LB","CB","CB","RB"],
+        ["GK"]
+    ],
+
+    "4-4-2": [
+        ["ST","ST"],
+        ["LM","CM","CM","RM"],
+        ["LB","CB","CB","RB"],
+        ["GK"]
+    ],
+
+    "4-2-3-1": [
+        ["ST"],
+        ["LAM","CAM","RAM"],
+        ["CDM","CDM"],
+        ["LB","CB","CB","RB"],
+        ["GK"]
+    ],
+
+    "3-5-2": [
+        ["ST","ST"],
+        ["LM","CM","CAM","CM","RM"],
+        ["CB","CB","CB"],
+        ["GK"]
+    ]
 };
 
 const players = {{ players | tojson }};
@@ -446,6 +794,7 @@ let squad = {};
 let bench = [];
 let benchMode = false;
 let selectedBenchIndex = null;
+
 const benchPositions = [
     { type: "GK", title: "Запасной вратарь" },
     { type: "DEF", title: "Запасной защитник 1" },
@@ -455,507 +804,25 @@ const benchPositions = [
     { type: "ATT", title: "Запасной нападающий 1" },
     { type: "ATT", title: "Запасной нападающий 2" }
 ];
-function getPositions(){
- return formations[formation] || formations["4-3-3"];
+
+const positionCategories = {
+    GK: ["GK"],
+
+    DEF: ["LB","RB","CB","LWB","RWB"],
+
+    MID: ["CDM","CM","CAM","LM","RM","LAM","RAM"],
+
+    ATT: ["ST","CF","LW","RW","LF","RF"]
+};
+
+function getPositions() {
+    return formations[formation] || formations["4-3-3"];
 }
 
-function getAllSlots(){
- return getPositions().flat();
-}
-
-
-function updateChemistryScore() {
-    const formationRows = getPositions();
-    const selected = squad;
-
-    const neighbors = new Map();
-
-    function addNeighbor(a, b) {
-        if (!neighbors.has(a)) neighbors.set(a, new Set());
-        if (!neighbors.has(b)) neighbors.set(b, new Set());
-
-        neighbors.get(a).add(b);
-        neighbors.get(b).add(a);
-    }
-
-    // Создаём ключи и координаты позиций
-    const rows = formationRows.map((line, rowIndex) => {
-        return line.map((position, positionIndex) => ({
-            key: position + "_" + rowIndex + "_" + positionIndex,
-            x: positionIndex - (line.length - 1) / 2
-        }));
-    });
-
-    // Связи внутри каждой линии
-    rows.forEach(line => {
-        for (let i = 0; i < line.length - 1; i++) {
-            addNeighbor(line[i].key, line[i + 1].key);
-        }
-    });
-
-    // Связи между соседними линиями
-    for (let r = 0; r < rows.length - 1; r++) {
-        const current = rows[r];
-        const next = rows[r + 1];
-
-        current.forEach(a => {
-            let nearest = null;
-            let minDistance = Infinity;
-
-            next.forEach(b => {
-                const distance = Math.abs(a.x - b.x);
-
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    nearest = b;
-                }
-            });
-
-            if (nearest) addNeighbor(a.key, nearest.key);
-        });
-
-        next.forEach(b => {
-            let nearest = null;
-            let minDistance = Infinity;
-
-            current.forEach(a => {
-                const distance = Math.abs(a.x - b.x);
-
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    nearest = a;
-                }
-            });
-
-            if (nearest) addNeighbor(nearest.key, b.key);
-        });
-    }
-
-    let totalBestPoints = 0;
-    const team = Object.entries(selected);
-
-    team.forEach(([slot, player]) => {
-        let bestPoints = 0;
-
-        const adjacentSlots = neighbors.get(slot) || new Set();
-
-        adjacentSlots.forEach(neighborSlot => {
-            const neighbor = selected[neighborSlot];
-
-            if (!neighbor) return;
-
-            let points = 0;
-
-            if (player.club && player.club === neighbor.club) {
-                points += 5;
-            }
-
-            if (player.nation && player.nation === neighbor.nation) {
-                points += 3;
-            }
-
-            if (player.league && player.league === neighbor.league) {
-                points += 2;
-            }
-
-            bestPoints = Math.max(bestPoints, points);
-        });
-
-        totalBestPoints += bestPoints;
-    });
-
-    const score = team.length
-        ? Math.round(totalBestPoints / (team.length * 10) * 100)
-        : 0;
-
-    document.getElementById("chemistryScore").textContent =
-        score + " / 100";
-
-    document.getElementById("chemistryScoreFill").style.width =
-        score + "%";
-}
-function renderPitch(){
- const rows = document.getElementById("pitchRows");
- const pitch = document.querySelector(".pitch");
- const svg = document.getElementById("chemistryLines");
-
- rows.innerHTML = "";
- svg.innerHTML = "";
-
- const formationRows = getPositions();
-
- formationRows.forEach((line,index)=>{
-  const row = document.createElement("div");
-  row.className = "line";
-
-  line.forEach((position,positionIndex)=>{
-   const key = position+"_"+index+"_"+positionIndex;
-   const player = squad[key];
-
-   const button = document.createElement("button");
-   button.className = "slot"+
-    (selectedSlot===key ? " selected" : "")+
-    (player ? " filled" : "")+
-    (selectedBenchIndex !== null && player ? " swap-target" : "");
-
-   button.dataset.slotKey = key;
-
-   button.innerHTML = player
-    ? `<span class="pos">${position}</span>
-       <span class="rating">${player.rating}</span>
-       <span class="name">${player.name}</span>`
-    : `<span class="pos">${position}</span>
-       <span class="empty">+</span>`;
-
-   button.onclick = ()=>selectSlot(key,position);
-   row.appendChild(button);
-  });
-
-  rows.appendChild(row);
- });
-    // Отображение лавки запасных
-const benchContainer = document.getElementById("benchPlayers");
-const benchCounter = document.getElementById("benchCounter");
-
-if (benchContainer && benchCounter) {
-    benchCounter.textContent = bench.length + " / 7";
-
-    if (bench.length === 0) {
-        benchContainer.innerHTML = `
-            <div class="bench-empty">
-                Здесь появятся твои запасные игроки
-            </div>
-        `;
-    } else {
-        benchContainer.innerHTML = bench.map((player, index) => {
-    const slot = benchPositions[index];
-    const selected = selectedBenchIndex === index;
-
-    return `
-        <div class="bench-card ${selected ? "bench-selected" : ""}"
-             onclick="selectBenchPlayer(${index})">
-
-            <div class="bench-rating">${player.rating}</div>
-            <div class="bench-position">${slot ? slot.type : ""}</div>
-            <div class="bench-name">${player.name}</div>
-            ${getNationFlag(player.nation)}
-
-        </div>
-    `;
-}).join("");
-    }
-}
-
- function getChemistryColor(a, b) {
-    let points = 0;
-
-    if (a.club && a.club === b.club) {
-        points += 5;
-    }
-
-    if (a.nation && a.nation === b.nation) {
-        points += 3;
-    }
-
-    if (a.league && a.league === b.league) {
-        points += 2;
-    }
-
-    if (points >= 5) return "green";
-    if (points > 0) return "yellow";
-
-    return "red";
-}
-
- function drawLink(keyA,keyB){
-  const a = squad[keyA];
-  const b = squad[keyB];
-
-  if(!a || !b) return;
-
-  const buttonA = rows.querySelector(
-   `[data-slot-key="${keyA}"]`
-  );
-
-  const buttonB = rows.querySelector(
-   `[data-slot-key="${keyB}"]`
-  );
-
-  if(!buttonA || !buttonB) return;
-
-  const pitchRect = pitch.getBoundingClientRect();
-  const rectA = buttonA.getBoundingClientRect();
-  const rectB = buttonB.getBoundingClientRect();
-
-  const link = document.createElementNS(
-   "http://www.w3.org/2000/svg","line"
-  );
-
-  link.setAttribute("x1",
-   rectA.left + rectA.width/2 - pitchRect.left
-  );
-  link.setAttribute("y1",
-   rectA.top + rectA.height/2 - pitchRect.top
-  );
-  link.setAttribute("x2",
-   rectB.left + rectB.width/2 - pitchRect.left
-  );
-  link.setAttribute("y2",
-   rectB.top + rectB.height/2 - pitchRect.top
-  );
-
-  link.setAttribute(
-   "class",
-   getChemistryColor(a,b)
-  );
-
-  svg.appendChild(link);
- }
-
- requestAnimationFrame(()=>{
-  const pitchRect = pitch.getBoundingClientRect();
-
-  svg.setAttribute(
-   "viewBox",
-   `0 0 ${pitchRect.width} ${pitchRect.height}`
-  );
-
-  // Связи между соседями в одной линии
-  formationRows.forEach((line,rowIndex)=>{
-   for(let i=0;i<line.length-1;i++){
-    const a = line[i]+"_"+rowIndex+"_"+i;
-    const b = line[i+1]+"_"+rowIndex+"_"+(i+1);
-    drawLink(a,b);
-   }
-  });
-
-  // Связи между соседними линиями поля
-  for(let r=0;r<formationRows.length-1;r++){
-   const current = formationRows[r];
-   const next = formationRows[r+1];
-
-   const pairs = new Set();
-
-   current.forEach((position,i)=>{
-    const keyA = position+"_"+r+"_"+i;
-    const buttonA = rows.querySelector(
-     `[data-slot-key="${keyA}"]`
-    );
-
-    if(!buttonA) return;
-
-    const xA = buttonA.getBoundingClientRect().left +
-     buttonA.offsetWidth/2;
-
-    let nearest = null;
-    let distance = Infinity;
-
-    next.forEach((nextPosition,j)=>{
-     const keyB = nextPosition+"_"+(r+1)+"_"+j;
-     const buttonB = rows.querySelector(
-      `[data-slot-key="${keyB}"]`
-     );
-
-     if(!buttonB) return;
-
-     const xB = buttonB.getBoundingClientRect().left +
-      buttonB.offsetWidth/2;
-
-     const d = Math.abs(xA-xB);
-
-     if(d<distance){
-      distance=d;
-      nearest=keyB;
-     }
-    });
-
-    if(nearest) pairs.add(keyA+"|"+nearest);
-   });
-
-   next.forEach((position,j)=>{
-    const keyB = position+"_"+(r+1)+"_"+j;
-    const buttonB = rows.querySelector(
-     `[data-slot-key="${keyB}"]`
-    );
-
-    if(!buttonB) return;
-
-    const xB = buttonB.getBoundingClientRect().left +
-     buttonB.offsetWidth/2;
-
-    let nearest = null;
-    let distance = Infinity;
-
-    current.forEach((currentPosition,i)=>{
-     const keyA = currentPosition+"_"+r+"_"+i;
-     const buttonA = rows.querySelector(
-      `[data-slot-key="${keyA}"]`
-     );
-
-     if(!buttonA) return;
-
-     const xA = buttonA.getBoundingClientRect().left +
-      buttonA.offsetWidth/2;
-
-     const d = Math.abs(xA-xB);
-
-     if(d<distance){
-      distance=d;
-      nearest=keyA;
-     }
-    });
-
-    if(nearest) pairs.add(nearest+"|"+keyB);
-   });
-
-   pairs.forEach(pair=>{
-    const [a,b] = pair.split("|");
-    drawLink(a,b);
-   });
-  }
- });
-
- const count = Object.keys(squad).length;
-
- document.getElementById("progressText").textContent =
-  count+" / 11";
-
- document.getElementById("progressFill").style.width =
-  (count/11*100)+"%";
-
- document.getElementById("confirmButton").disabled =
-  count !== 11 || bench.length !== 7;
- updateChemistryScore();
-}
-
-
-function selectBenchPlayer(index) {
-    if (benchMode && bench.length !== 7) return;
-
-    if (selectedBenchIndex === index) {
-        selectedBenchIndex = null;
-    } else {
-        selectedBenchIndex = index;
-    }
-
-    renderPitch();
-}
-function selectSlot(key, position) {
-
-    // Если выбран запасной — выполняем замену
-    if (selectedBenchIndex !== null) {
-        const incoming = bench[selectedBenchIndex];
-        const outgoing = squad[key];
-
-        if (!incoming || !outgoing) return;
-        if (
-    !incoming.positions ||
-    !incoming.positions.includes(position)
-) {
-    return;
-}
-
-        const categories = {
-            GK: ["GK"],
-            DEF: ["LB", "RB", "CB", "LWB", "RWB"],
-            MID: ["CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"],
-            ATT: ["ST", "CF", "LW", "RW", "LF", "RF"]
-        };
-
-        const benchType = benchPositions[selectedBenchIndex].type;
-
-        if (!categories[benchType].includes(position)) {
-            return;
-        }
-
-        squad[key] = incoming;
-        bench[selectedBenchIndex] = outgoing;
-
-        selectedBenchIndex = null;
-
-        renderPitch();
-        return;
-    }
-
-    // Во время выбора запасных поле недоступно
-    if (benchMode) return;
-
-    if (selectedSlot !== null) return;
-
-    if (squad[key]) return;
-
-    selectedSlot = key;
-
-    renderPitch();
-    renderPlayers(position);
-}
-    
-function renderPlayers(position) {
-    const list = document.getElementById("playersList");
-    const title = document.getElementById("playersTitle");
-
-    list.innerHTML = "";
-
-    let available = [];
-
-    if (benchMode) {
-        const current = benchPositions[bench.length];
-
-        title.textContent = current.title;
-
-        const categories = {
-            GK: ["GK"],
-            DEF: ["LB", "RB", "CB", "LWB", "RWB"],
-            MID: ["CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"],
-            ATT: ["ST", "CF", "LW", "RW", "LF", "RF"]
-        };
-
-        available = players.filter(p =>
-            p.positions.some(pos => categories[current.type].includes(pos)) &&
-            !Object.values(squad).some(s => s.id === p.id) &&
-            !bench.some(s => s.id === p.id)
-        );
-    } else {
-        title.textContent = "Выбери игрока · " + position;
-
-        available = players.filter(p =>
-            p.positions.includes(position) &&
-            !Object.values(squad).some(s => s.id === p.id) &&
-            !bench.some(s => s.id === p.id)
-        );
-    }
-
-    if (!available.length) {
-        list.innerHTML =
-            '<div class="empty-state">Подходящих игроков больше нет.</div>';
-        return;
-    }
-
-    const shuffled = [...available].sort(() => Math.random() - 0.5);
-    const offered = shuffled.slice(0, 4);
-
-    offered.forEach(player => {
-        const button = document.createElement("button");
-        button.className = "player";
-
-        button.innerHTML = `
-            <div class="card-rating">
-                <strong>${player.rating}</strong>
-                <span>${benchMode ? "SUB" : position}</span>
-            </div>
-            <div class="player-info">
-                <strong>${player.name}</strong>
-                <span class="nation-flag">${getNationFlag(player.nation)}</span>
-            </div>
-        `;
-
-        button.onclick = () => choosePlayer(player);
-        list.appendChild(button);
-    });
-}
-
+/* FLAGS */
 
 function getNationFlag(nation) {
+
     const flags = {
         france: "fr",
         brazil: "br",
@@ -1002,209 +869,898 @@ function getNationFlag(nation) {
         russia: "ru"
     };
 
-    const code = flags[nation];
+    const code = flags[String(nation || "").toLowerCase()];
 
-    if (!code) return "🌍";
-
-    return `<img class="nation-flag" src="https://flagcdn.com/w40/${code}.png" alt="${nation}">`;
-}
-
-
-
-
-
-function choosePlayer(player) {
-
-    if (benchMode) {
-        if (bench.length >= 7) return;
-
-        if (
-            Object.values(squad).some(s => s.id === player.id) ||
-            bench.some(s => s.id === player.id)
-        ) return;
-
-        bench.push(player);
-
-        renderPitch();
-
-        if (bench.length === 7) {
-            document.getElementById("playersTitle").textContent =
-                "Скамейка запасных готова!";
-
-            document.getElementById("playersList").innerHTML =
-                '<div class="empty-state">✓ Все 7 запасных выбраны! Теперь можно завершить состав.</div>';
-            return;
-        }
-
-        renderPlayers(null);
-        return;
+    if (!code) {
+        return '<span class="nation-unknown">🌍</span>';
     }
 
-    if (!selectedSlot) return;
-
-    if (Object.values(squad).some(s => s.id === player.id)) return;
-
-    squad[selectedSlot] = player;
-selectedSlot = null;
-
-if (Object.keys(squad).length === 11) {
-    benchMode = true;
-
-    document.getElementById("playersTitle").textContent =
-        "Выбор запасных";
-
-    renderPlayers(null);
-    renderPitch();
-    return;
+    return `
+        <img
+            class="nation-flag"
+            src="https://flagcdn.com/w40/${code}.png"
+            alt="Флаг сборной"
+            loading="lazy"
+        >
+    `;
 }
 
-renderPitch();
+/* TEAM RATING */
 
-    document.getElementById("playersTitle").textContent = "Игрок выбран";
+function updateTeamRating() {
 
-    document.getElementById("playersList").innerHTML =
-        '<div class="empty-state">✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.</div>';
+    const mainPlayers = Object.values(squad);
+
+    const total = mainPlayers.reduce(
+        (sum, player) => sum + Number(player.rating || 0),
+        0
+    );
+
+    const average = mainPlayers.length
+        ? (total / mainPlayers.length).toFixed(1)
+        : "0.0";
+
+    document.getElementById("teamRating").textContent = average;
+
+    document.getElementById("selectedCount").textContent =
+        mainPlayers.length + " / 11";
 }
 
+/* CHEMISTRY */
 
+function getChemistryPoints(a, b) {
 
-function goBack(){
- window.location.href = "/draft";
-}
+    let points = 0;
 
-
-
-async function finishSquad() {
-    if (Object.keys(squad).length !== 11) {
-        alert("Сначала выбери 11 основных игроков.");
-        return;
+    if (a.club && a.club === b.club) {
+        points += 5;
     }
 
-    if (bench.length !== 7) {
-        alert("Сначала выбери всех 7 запасных.");
-        return;
+    if (a.nation && a.nation === b.nation) {
+        points += 3;
     }
+
+    if (a.league && a.league === b.league) {
+        points += 2;
+    }
+
+    return points;
+}
+
+function getChemistryColor(a, b) {
+
+    const points = getChemistryPoints(a, b);
+
+    if (points >= 5) return "green";
+    if (points > 0) return "yellow";
+
+    return "red";
+}
+
+function updateChemistryScore() {
 
     const formationRows = getPositions();
     const neighbors = new Map();
 
     function addNeighbor(a, b) {
-        if (!neighbors.has(a)) neighbors.set(a, new Set());
-        if (!neighbors.has(b)) neighbors.set(b, new Set());
+
+        if (!neighbors.has(a)) {
+            neighbors.set(a, new Set());
+        }
+
+        if (!neighbors.has(b)) {
+            neighbors.set(b, new Set());
+        }
 
         neighbors.get(a).add(b);
         neighbors.get(b).add(a);
     }
 
     const rows = formationRows.map((line, rowIndex) => {
+
         return line.map((position, positionIndex) => ({
             key: position + "_" + rowIndex + "_" + positionIndex,
             x: positionIndex - (line.length - 1) / 2
         }));
+
     });
 
+    /* Соседи внутри одной линии */
+
     rows.forEach(line => {
+
         for (let i = 0; i < line.length - 1; i++) {
             addNeighbor(line[i].key, line[i + 1].key);
         }
+
     });
 
+    /* Соседи между соседними линиями */
+
     for (let r = 0; r < rows.length - 1; r++) {
+
         const current = rows[r];
         const next = rows[r + 1];
 
         current.forEach(a => {
-            const nearest = next.reduce((best, b) =>
-                Math.abs(a.x - b.x) < Math.abs(a.x - best.x) ? b : best
-            );
-            addNeighbor(a.key, nearest.key);
+
+            let nearest = null;
+            let minDistance = Infinity;
+
+            next.forEach(b => {
+
+                const distance = Math.abs(a.x - b.x);
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = b;
+                }
+
+            });
+
+            if (nearest) {
+                addNeighbor(a.key, nearest.key);
+            }
+
         });
 
         next.forEach(b => {
-            const nearest = current.reduce((best, a) =>
-                Math.abs(a.x - b.x) < Math.abs(b.x - best.x) ? a : best
-            );
-            addNeighbor(nearest.key, b.key);
+
+            let nearest = null;
+            let minDistance = Infinity;
+
+            current.forEach(a => {
+
+                const distance = Math.abs(a.x - b.x);
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = a;
+                }
+
+            });
+
+            if (nearest) {
+                addNeighbor(nearest.key, b.key);
+            }
+
         });
+
     }
 
-    const chemistry = [];
     let totalBestPoints = 0;
+    const team = Object.entries(squad);
 
-    Object.entries(squad).forEach(([slot, player]) => {
+    team.forEach(([slot, player]) => {
+
         let bestPoints = 0;
 
-        (neighbors.get(slot) || new Set()).forEach(neighborSlot => {
+        const adjacentSlots = neighbors.get(slot) || new Set();
+
+        adjacentSlots.forEach(neighborSlot => {
+
             const neighbor = squad[neighborSlot];
+
             if (!neighbor) return;
 
-            let points = 0;
-
-            if (player.club && player.club === neighbor.club) points += 5;
-            if (player.nation && player.nation === neighbor.nation) points += 3;
-            if (player.league && player.league === neighbor.league) points += 2;
+            const points = getChemistryPoints(player, neighbor);
 
             bestPoints = Math.max(bestPoints, points);
 
-            let color = "red";
-            if (points >= 5) color = "green";
-            else if (points > 0) color = "yellow";
-
-            chemistry.push({
-                playerA: player.id,
-                playerB: neighbor.id,
-                color,
-                points
-            });
         });
 
         totalBestPoints += bestPoints;
+
     });
 
-    const chemistryScore = Math.round(totalBestPoints / 110 * 100);
+    const score = team.length
+        ? Math.round(totalBestPoints / (team.length * 10) * 100)
+        : 0;
+
+    document.getElementById("chemistryScore").textContent =
+        score + " / 100";
+
+    document.getElementById("chemistryScoreFill").style.width =
+        score + "%";
+
+    return score;
+}
+
+/* BENCH RENDERING */
+
+function renderBench() {
+
+    const benchContainer = document.getElementById("benchPlayers");
+    const benchCounter = document.getElementById("benchCounter");
+
+    benchCounter.textContent = bench.length + " / 7";
+
+    if (bench.length === 0) {
+
+        benchContainer.innerHTML = `
+            <div class="bench-empty">
+                Здесь появятся твои запасные игроки
+            </div>
+        `;
+
+        return;
+    }
+
+    benchContainer.innerHTML = bench.map((player, index) => {
+
+        const slot = benchPositions[index];
+        const selected = selectedBenchIndex === index;
+
+        return `
+            <div
+                class="bench-card ${selected ? "bench-selected" : ""}"
+                onclick="selectBenchPlayer(${index})"
+            >
+
+                <div class="bench-rating">
+                    ${player.rating}
+                </div>
+
+                <div class="bench-position">
+                    ${slot ? slot.type : ""}
+                </div>
+
+                <div class="bench-name">
+                    ${player.name}
+                </div>
+
+                ${getNationFlag(player.nation)}
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+/* DRAW CHEMISTRY CONNECTION */
+
+function drawLink(keyA, keyB, rows, pitch, svg) {
+
+    const a = squad[keyA];
+    const b = squad[keyB];
+
+    if (!a || !b) return;
+
+    const buttonA = rows.querySelector(
+        `[data-slot-key="${keyA}"]`
+    );
+
+    const buttonB = rows.querySelector(
+        `[data-slot-key="${keyB}"]`
+    );
+
+    if (!buttonA || !buttonB) return;
+
+    const pitchRect = pitch.getBoundingClientRect();
+    const rectA = buttonA.getBoundingClientRect();
+    const rectB = buttonB.getBoundingClientRect();
+
+    const link = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "line"
+    );
+
+    link.setAttribute(
+        "x1",
+        rectA.left + rectA.width / 2 - pitchRect.left
+    );
+
+    link.setAttribute(
+        "y1",
+        rectA.top + rectA.height / 2 - pitchRect.top
+    );
+
+    link.setAttribute(
+        "x2",
+        rectB.left + rectB.width / 2 - pitchRect.left
+    );
+
+    link.setAttribute(
+        "y2",
+        rectB.top + rectB.height / 2 - pitchRect.top
+    );
+
+    link.setAttribute(
+        "class",
+        getChemistryColor(a, b)
+    );
+
+    svg.appendChild(link);
+}
+
+/* MAIN PITCH RENDER */
+
+function renderPitch() {
+
+    const rowsElement = document.getElementById("pitchRows");
+    const pitch = document.querySelector(".pitch");
+    const svg = document.getElementById("chemistryLines");
+
+    rowsElement.innerHTML = "";
+    svg.innerHTML = "";
+
+    const formationRows = getPositions();
+
+    formationRows.forEach((line, rowIndex) => {
+
+        const row = document.createElement("div");
+        row.className = "line";
+
+        line.forEach((position, positionIndex) => {
+
+            const key =
+                position + "_" + rowIndex + "_" + positionIndex;
+
+            const player = squad[key];
+
+            const button = document.createElement("button");
+
+            button.className =
+                "slot" +
+                (selectedSlot === key ? " selected" : "") +
+                (player ? " filled" : "") +
+                (selectedBenchIndex !== null && player ? " swap-target" : "");
+
+            button.dataset.slotKey = key;
+
+            if (player) {
+
+                button.innerHTML = `
+                    <span class="pos">${position}</span>
+                    <span class="rating">${player.rating}</span>
+                    <span class="name">${player.name}</span>
+                    ${getNationFlag(player.nation)}
+                `;
+
+            } else {
+
+                button.innerHTML = `
+                    <span class="pos">${position}</span>
+                    <span class="empty">+</span>
+                `;
+
+            }
+
+            button.onclick = () => selectSlot(key, position);
+
+            row.appendChild(button);
+
+        });
+
+        rowsElement.appendChild(row);
+
+    });
+
+    renderBench();
+    updateTeamRating();
+    updateChemistryScore();
+
+    const count = Object.keys(squad).length;
+
+    document.getElementById("progressText").textContent =
+        count + " / 11";
+
+    document.getElementById("progressFill").style.width =
+        (count / 11 * 100) + "%";
+
+    document.getElementById("confirmButton").disabled =
+        count !== 11 || bench.length !== 7;
+
+    /* Рисуем связи после отрисовки карточек */
+
+    requestAnimationFrame(() => {
+
+        const pitchRect = pitch.getBoundingClientRect();
+
+        svg.setAttribute(
+            "viewBox",
+            `0 0 ${pitchRect.width} ${pitchRect.height}`
+        );
+
+        /* Связи внутри одной линии */
+
+        formationRows.forEach((line, rowIndex) => {
+
+            for (let i = 0; i < line.length - 1; i++) {
+
+                const a = line[i] + "_" + rowIndex + "_" + i;
+
+                const b =
+                    line[i + 1] + "_" + rowIndex + "_" + (i + 1);
+
+                drawLink(a, b, rowsElement, pitch, svg);
+
+            }
+
+        });
+
+        /* Связи между соседними линиями */
+
+        for (let r = 0; r < formationRows.length - 1; r++) {
+
+            const current = formationRows[r];
+            const next = formationRows[r + 1];
+
+            const pairs = new Set();
+
+            current.forEach((position, i) => {
+
+                const keyA = position + "_" + r + "_" + i;
+
+                const buttonA = rowsElement.querySelector(
+                    `[data-slot-key="${keyA}"]`
+                );
+
+                if (!buttonA) return;
+
+                const xA =
+                    buttonA.getBoundingClientRect().left +
+                    buttonA.offsetWidth / 2;
+
+                let nearest = null;
+                let distance = Infinity;
+
+                next.forEach((nextPosition, j) => {
+
+                    const keyB =
+                        nextPosition + "_" + (r + 1) + "_" + j;
+
+                    const buttonB = rowsElement.querySelector(
+                        `[data-slot-key="${keyB}"]`
+                    );
+
+                    if (!buttonB) return;
+
+                    const xB =
+                        buttonB.getBoundingClientRect().left +
+                        buttonB.offsetWidth / 2;
+
+                    const d = Math.abs(xA - xB);
+
+                    if (d < distance) {
+                        distance = d;
+                        nearest = keyB;
+                    }
+
+                });
+
+                if (nearest) {
+                    pairs.add(keyA + "|" + nearest);
+                }
+
+            });
+
+            next.forEach((position, j) => {
+
+                const keyB =
+                    position + "_" + (r + 1) + "_" + j;
+
+                const buttonB = rowsElement.querySelector(
+                    `[data-slot-key="${keyB}"]`
+                );
+
+                if (!buttonB) return;
+
+                const xB =
+                    buttonB.getBoundingClientRect().left +
+                    buttonB.offsetWidth / 2;
+
+                let nearest = null;
+                let distance = Infinity;
+
+                current.forEach((currentPosition, i) => {
+
+                    const keyA = currentPosition + "_" + r + "_" + i;
+
+                    const buttonA = rowsElement.querySelector(
+                        `[data-slot-key="${keyA}"]`
+                    );
+
+                    if (!buttonA) return;
+
+                    const xA =
+                        buttonA.getBoundingClientRect().left +
+                        buttonA.offsetWidth / 2;
+
+                    const d = Math.abs(xA - xB);
+
+                    if (d < distance) {
+                        distance = d;
+                        nearest = keyA;
+                    }
+
+                });
+
+                if (nearest) {
+                    pairs.add(nearest + "|" + keyB);
+                }
+
+            });
+
+            pairs.forEach(pair => {
+
+                const [a, b] = pair.split("|");
+
+                drawLink(a, b, rowsElement, pitch, svg);
+
+            });
+
+        }
+
+    });
+
+}
+
+/* SELECT A SUBSTITUTE */
+
+function selectBenchPlayer(index) {
+
+    if (bench.length !== 7) return;
+
+    if (selectedBenchIndex === index) {
+        selectedBenchIndex = null;
+    } else {
+        selectedBenchIndex = index;
+    }
+
+    renderPitch();
+}
+
+/* SELECT A POSITION / MAKE A SUBSTITUTION */
+
+function selectSlot(key, position) {
+
+    /* Если запасной выбран — пробуем выполнить замену */
+
+    if (selectedBenchIndex !== null) {
+
+        const incoming = bench[selectedBenchIndex];
+        const outgoing = squad[key];
+
+        if (!incoming || !outgoing) return;
+
+        const benchType = benchPositions[selectedBenchIndex].type;
+
+        /* Проверяем совместимость игровой линии */
+
+        if (!positionCategories[benchType].includes(position)) {
+
+            showToast("Этот игрок не подходит на данную позицию");
+
+            return;
+        }
+
+        squad[key] = incoming;
+        bench[selectedBenchIndex] = outgoing;
+
+        selectedBenchIndex = null;
+
+        renderPitch();
+
+        showToast("Замена выполнена!");
+
+        return;
+    }
+
+    /* Пока выбираем запасных, поле нельзя менять */
+
+    if (benchMode) return;
+
+    if (selectedSlot !== null) return;
+
+    if (squad[key]) return;
+
+    selectedSlot = key;
+
+    renderPitch();
+
+    renderPlayers(position);
+}
+
+/* SHOW AVAILABLE PLAYERS */
+
+function renderPlayers(position) {
+
+    const list = document.getElementById("playersList");
+    const title = document.getElementById("playersTitle");
+
+    list.innerHTML = "";
+
+    let available = [];
+
+    if (benchMode) {
+
+        const current = benchPositions[bench.length];
+
+        if (!current) return;
+
+        title.textContent = current.title;
+
+        const categories = positionCategories;
+
+        available = players.filter(player =>
+
+            player.positions.some(pos =>
+                categories[current.type].includes(pos)
+            ) &&
+
+            !Object.values(squad).some(
+                selected => selected.id === player.id
+            ) &&
+
+            !bench.some(
+                selected => selected.id === player.id
+            )
+
+        );
+
+    } else {
+
+        title.textContent = "Выбери игрока · " + position;
+
+        available = players.filter(player =>
+
+            player.positions.includes(position) &&
+
+            !Object.values(squad).some(
+                selected => selected.id === player.id
+            ) &&
+
+            !bench.some(
+                selected => selected.id === player.id
+            )
+
+        );
+
+    }
+
+    if (!available.length) {
+
+        list.innerHTML = `
+            <div class="empty-state">
+                Подходящих игроков больше нет.
+            </div>
+        `;
+
+        return;
+    }
+
+    const shuffled = [...available].sort(
+        () => Math.random() - 0.5
+    );
+
+    const offered = shuffled.slice(0, 4);
+
+    offered.forEach(player => {
+
+        const button = document.createElement("button");
+        button.className = "player";
+
+        const ratingCard = document.createElement("div");
+        ratingCard.className = "card-rating";
+
+        const rating = document.createElement("strong");
+        rating.textContent = player.rating;
+
+        const ratingPosition = document.createElement("span");
+        ratingPosition.textContent = benchMode ? "SUB" : position;
+
+        ratingCard.append(rating, ratingPosition);
+
+        const info = document.createElement("div");
+        info.className = "player-info";
+
+        const name = document.createElement("strong");
+        name.textContent = player.name;
+
+        const flag = document.createElement("div");
+        flag.innerHTML = getNationFlag(player.nation);
+
+        info.append(name, flag);
+
+        button.append(ratingCard, info);
+
+        button.onclick = () => choosePlayer(player);
+
+        list.appendChild(button);
+
+    });
+
+}
+
+/* CHOOSE PLAYER */
+
+function choosePlayer(player) {
+
+    /* Выбор запасных */
+
+    if (benchMode) {
+
+        if (bench.length >= 7) return;
+
+        if (
+            Object.values(squad).some(s => s.id === player.id) ||
+            bench.some(s => s.id === player.id)
+        ) {
+            return;
+        }
+
+        bench.push(player);
+
+        renderPitch();
+
+        if (bench.length === 7) {
+
+            document.getElementById("playersTitle").textContent =
+                "Скамейка запасных готова!";
+
+            document.getElementById("playersList").innerHTML = `
+                <div class="empty-state">
+                    ✓ Все 7 запасных выбраны! Теперь можно завершить состав.
+                </div>
+            `;
+
+            return;
+        }
+
+        renderPlayers(null);
+
+        return;
+    }
+
+    /* Выбор основного состава */
+
+    if (!selectedSlot) return;
+
+    if (
+        Object.values(squad).some(s => s.id === player.id)
+    ) {
+        return;
+    }
+
+    squad[selectedSlot] = player;
+
+    selectedSlot = null;
+
+    if (Object.keys(squad).length === 11) {
+
+        benchMode = true;
+
+        document.getElementById("playersTitle").textContent =
+            "Выбор запасных";
+
+        renderPitch();
+        renderPlayers(null);
+
+        return;
+    }
+
+    renderPitch();
+
+    document.getElementById("playersTitle").textContent =
+        "Игрок выбран";
+
+    document.getElementById("playersList").innerHTML = `
+        <div class="empty-state">
+            ✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.
+        </div>
+    `;
+
+}
+
+/* NAVIGATION */
+
+function goBack() {
+    window.location.href = "/draft";
+}
+
+/* SAVE SQUAD */
+
+async function finishSquad() {
+
+    if (Object.keys(squad).length !== 11) {
+
+        alert("Сначала выбери 11 основных игроков.");
+
+        return;
+    }
+
+    if (bench.length !== 7) {
+
+        alert("Сначала выбери всех 7 запасных.");
+
+        return;
+    }
+
+    const chemistryScore = updateChemistryScore();
 
     try {
+
         const response = await fetch("/api/draft/save-squad", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
+
                 draftId: sessionStorage.getItem("fcDraftId"),
+
                 squad: squad,
+
                 bench: bench,
+
                 formation: formation,
+
                 chemistryScore: chemistryScore
+
             })
+
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Ошибка сохранения состава");
+
+            throw new Error(
+                data.error || "Ошибка сохранения состава"
+            );
+
         }
 
-        sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
-        sessionStorage.setItem("fcDraftBench", JSON.stringify(bench));
-        sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
-        sessionStorage.setItem("fcDraftChemistryScore", data.chemistryScore);
+        sessionStorage.setItem(
+            "fcDraftSquad",
+            JSON.stringify(squad)
+        );
+
+        sessionStorage.setItem(
+            "fcDraftBench",
+            JSON.stringify(bench)
+        );
+
+        sessionStorage.setItem(
+            "fcDraftChemistryScore",
+            data.chemistryScore
+        );
 
         window.location.href = "/team";
 
     } catch (error) {
-        alert("Не удалось сохранить состав. Попробуй ещё раз.");
+
+        alert(
+            "Не удалось сохранить состав. Попробуй ещё раз."
+        );
+
         console.error(error);
+
     }
+
 }
 
+/* TOAST */
 
+function showToast(message) {
 
-function showToast(message){
- const toast=document.getElementById("toast");
- toast.textContent=message;
- toast.classList.add("show");
- setTimeout(()=>toast.classList.remove("show"),2500);
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+
 }
+
+/* START */
 
 console.log("FC DRAFT: скрипт запущен");
 console.log("Игроков загружено:", players.length);
@@ -1213,8 +1769,22 @@ console.log("Позиции:", getPositions());
 
 renderPitch();
 
+const formationRows = getPositions();
+
+const goalkeeperRow = formationRows.findIndex(
+    line => line.includes("GK")
+);
+
+const goalkeeperIndex = formationRows[goalkeeperRow].indexOf("GK");
+
+selectSlot(
+    "GK_" + goalkeeperRow + "_" + goalkeeperIndex,
+    "GK"
+);
+
 console.log("FC DRAFT: поле отрисовано");
-selectSlot("GK_3_0", "GK");
 </script>
+
 </body>
 </html>
+
