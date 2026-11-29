@@ -5,7 +5,7 @@ import threading
 import logging
 
 from flask import Flask, render_template
-from telegram import Update
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -24,10 +24,32 @@ def home():
     return render_template("index.html")
 
 
+
 async def start(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE
 ):
+    keyboard = [
+        [
+            InlineKeyboardButton(
+                text="⚽ ОТКРЫТЬ FC DRAFT",
+                web_app=WebAppInfo(
+                    url="https://fc-draft.onrender.com"
+                )
+            )
+        ]
+    ]
+
+    reply_markup = InlineKeyboardMarkup(keyboard)
+
+    await update.message.reply_text(
+        "⚽ Добро пожаловать в FC DRAFT!\n\n"
+        "Собирай свою футбольную команду, "
+        "участвуй в матчах и зарабатывай монеты!\n\n"
+        "Нажми кнопку ниже, чтобы войти в игру.",
+        reply_markup=reply_markup
+    )
+
     await update.message.reply_text(
         "⚽ Добро пожаловать в FC DRAFT!\n\n"
         "Скоро здесь начнётся твой путь к футбольной команде мечты.\n\n"
