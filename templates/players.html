@@ -659,10 +659,17 @@ function renderPitch(){
 
 
 
-function selectSlot(key,position){
- selectedSlot = key;
- renderPitch();
- renderPlayers(position);
+function selectSlot(key, position) {
+    // Нельзя переключаться, пока не выбран игрок
+    if (selectedSlot !== null) return;
+
+    // Нельзя повторно открывать заполненную позицию
+    if (squad[key]) return;
+
+    selectedSlot = key;
+
+    renderPitch();
+    renderPlayers(position);
 }
 
 function getNationFlag(nation) {
