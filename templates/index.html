@@ -665,12 +665,13 @@ async function authorizePlayer() {
 
         console.log("FC DRAFT: игрок авторизован");
     } catch (error) {
-        console.error("Ошибка авторизации:", error);
-        showMessage("Не удалось загрузить профиль. Открой игру через Telegram.");
-    }
+    console.error("Ошибка авторизации:", error);
+    showMessage("Не удалось загрузить профиль. Открой игру через Telegram.");
+    throw error;
+}
 }
 
-authorizePlayer();
+const authPromise = authorizePlayer();
 
     function showMessage(message) {
         const toast = document.getElementById("toast");
@@ -683,8 +684,13 @@ authorizePlayer();
         }, 2200);
     }
 
-    function startDraft() {
-    window.location.href = "/draft";
+    async function startDraft() {
+    try {
+        await authPromise;
+        window.location.href = "/draft";
+    } catch (error) {
+        console.error("Не удалось начать драфт:", error);
+    }
 }
 </script>
 
