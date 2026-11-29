@@ -660,6 +660,9 @@ function renderPitch(){
 
 
 function selectSlot(key, position) {
+    // Во время выбора запасных поле недоступно
+    if (benchMode) return;
+
     // Нельзя переключаться, пока не выбран игрок
     if (selectedSlot !== null) return;
 
@@ -669,6 +672,8 @@ function selectSlot(key, position) {
     selectedSlot = key;
 
     renderPitch();
+    renderPlayers(position);
+}
     
 function renderPlayers(position) {
     const list = document.getElementById("playersList");
