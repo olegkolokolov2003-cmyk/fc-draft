@@ -82,6 +82,29 @@ def api_auth():
         "totalWins": player[1],
         "totalMatches": player[2]
     })
+    @web_app.post("/api/draft/start")
+@login_required
+def api_start_draft():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        con.execute("""
+            UPDATE draft_sessions
+            SET status = 'abandoned'
+            WHERE telegram_id = %s
+            AND status = 'active'
+        """, (telegram_id,))
+
+        draft = con.execute("""
+            INSERT INTO draft_sessions (telegram_id)
+            VALUES (%s)
+            RETURNING id
+        """, (telegram_id,)).fetchone()
+
+    return jsonify({
+        "success": True,
+        "draftId": draft[0]
+    })
     with get_db_connection() as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS game_users (
