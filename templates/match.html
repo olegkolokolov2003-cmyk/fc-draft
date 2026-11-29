@@ -8,7 +8,9 @@
 <title>FC DRAFT — Match Center</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 :root {
     --bg: #080d17;
@@ -22,7 +24,7 @@
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 28px 16px 45px;
+    padding: 24px 16px 45px;
     background:
         radial-gradient(ellipse at 50% -15%, #26344b 0%, transparent 55%),
         var(--bg);
@@ -73,6 +75,24 @@ body {
     margin: 0;
     color: var(--muted);
     font-size: 12px;
+}
+
+.progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.progress-step {
+    flex: 1;
+    height: 4px;
+    border-radius: 5px;
+    background: #263247;
+}
+
+.progress-step.active,
+.progress-step.completed {
+    background: var(--gold);
 }
 
 .match-panel {
@@ -126,7 +146,7 @@ body {
     clip-path: polygon(50% 0%, 94% 13%, 88% 70%, 50% 100%, 12% 70%, 6% 13%);
     background: linear-gradient(145deg, #e8c477, #80602c);
     color: #101827;
-    font-size: 28px;
+    font-size: 25px;
     font-weight: 900;
 }
 
@@ -230,7 +250,9 @@ body {
     font-size: 11px;
 }
 
-.event:last-child { border-bottom: 0; }
+.event:last-child {
+    border-bottom: 0;
+}
 
 .event-minute {
     color: var(--gold);
@@ -298,7 +320,7 @@ body {
 
 .result-title {
     color: var(--gold);
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 900;
     letter-spacing: 1px;
 }
@@ -307,7 +329,14 @@ body {
     margin-top: 8px;
     color: #aeb9c9;
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+.reward {
+    margin-top: 12px;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 900;
 }
 
 .play-button {
@@ -330,6 +359,31 @@ body {
     cursor: not-allowed;
 }
 
+.history {
+    display: none;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+    color: #d5dce7;
+    font-size: 11px;
+}
+
+.history-item:last-child {
+    border-bottom: 0;
+}
+
+.history-result {
+    color: var(--gold);
+    font-weight: 900;
+    white-space: nowrap;
+}
+
 .footer {
     margin-top: 20px;
     color: #566478;
@@ -338,10 +392,27 @@ body {
     letter-spacing: 1px;
 }
 
+.error {
+    margin-top: 15px;
+    color: #ff8b8b;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
 @media (max-width: 380px) {
-    .teams { grid-template-columns: 1fr 55px 1fr; }
-    .crest { width: 65px; height: 72px; }
-    .score { font-size: 37px; }
+    .teams {
+        grid-template-columns: 1fr 55px 1fr;
+    }
+
+    .crest {
+        width: 65px;
+        height: 72px;
+    }
+
+    .score {
+        font-size: 37px;
+    }
 }
 </style>
 </head>
@@ -351,13 +422,21 @@ body {
 
     <div class="topbar">
         <div class="brand">FC DRAFT</div>
-        <div class="match-number">MATCH 01 / 05</div>
+        <div class="match-number" id="matchNumber">MATCH 01 / 05</div>
     </div>
 
     <header class="heading">
         <h1>ЦЕНТР МАТЧА</h1>
         <p>Путь к чемпионству начинается здесь</p>
     </header>
+
+    <div class="progress" id="progress">
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+    </div>
 
     <main class="match-panel">
 
@@ -367,26 +446,26 @@ body {
             <div class="team">
                 <div class="crest">FC</div>
                 <div class="team-name">ТВОЯ КОМАНДА</div>
-                <div class="team-rating" id="userRating">0</div>
+                <div class="team-rating" id="userRating">—</div>
             </div>
 
             <div class="vs">VS</div>
 
             <div class="team">
                 <div class="crest opponent">AC</div>
-                <div class="team-name">ACADEMY FC</div>
-                <div class="team-rating" id="opponentRating">76</div>
+                <div class="team-name" id="opponentName">СОПЕРНИК</div>
+                <div class="team-rating" id="opponentRating">—</div>
             </div>
         </div>
 
         <div class="scoreboard">
-            <div class="phase" id="phase">ПРЕДМАТЧЕВАЯ ПОДГОТОВКА</div>
-            <div class="score" id="score">0 : 0</div>
+            <div class="phase" id="phase">ПОДГОТОВКА К МАТЧУ</div>
+            <div class="score" id="score">— : —</div>
             <div class="clock" id="clock">00:00</div>
         </div>
 
         <div class="status" id="matchStatus">
-            Команды готовы к матчу. Удачи на поле.
+            Загружаем информацию о матче...
         </div>
 
     </main>
@@ -410,330 +489,380 @@ body {
     <div class="result" id="result">
         <div class="result-title" id="resultTitle"></div>
         <div class="result-text" id="resultText"></div>
+        <div class="reward" id="reward"></div>
     </div>
 
-    <button class="play-button" id="playButton" onclick="playMatch()">
-        НАЧАТЬ МАТЧ
+    <div class="section-title history" id="historyTitle">
+        ИСТОРИЯ СЕРИИ
+    </div>
+
+    <div class="events history" id="history"></div>
+
+    <button class="play-button" id="playButton"
+            onclick="playMatch()" disabled>
+        ЗАГРУЗКА...
     </button>
 
-    <div class="footer">FC DRAFT · ULTIMATE FOOTBALL EXPERIENCE</div>
+    <div class="error" id="error"></div>
+
+    <div class="footer">
+        FC DRAFT · ULTIMATE FOOTBALL EXPERIENCE
+    </div>
 
 </div>
 
 <script>
-const squad = JSON.parse(
-    sessionStorage.getItem("fcDraftSquad") || "{}"
-);
+let matchData = null;
+let playing = false;
 
-const chemistry = Number(
-    sessionStorage.getItem("fcDraftChemistryScore") || 0
-);
+const $ = id => document.getElementById(id);
 
-const players = Object.values(squad);
-
-const averageRating = players.length
-    ? players.reduce((sum, player) => sum + Number(player.rating || 0), 0) / players.length
-    : 0;
-
-const userTeamRating = Math.round(
-    averageRating * 0.8 + chemistry * 0.2
-);
-
-const opponentRating = 76;
-
-document.getElementById("userRating").textContent = userTeamRating;
-document.getElementById("opponentRating").textContent = opponentRating;
-
-let userGoals = 0;
-let opponentGoals = 0;
-let finished = false;
-
-const eventsElement = document.getElementById("events");
-
-function addEvent(minute, icon, text) {
-    if (eventsElement.querySelector(".empty-event")) {
-        eventsElement.innerHTML = "";
-    }
-
-    const event = document.createElement("div");
-    event.className = "event";
-
-    event.innerHTML = `
-        <div class="event-minute">${minute}'</div>
-        <div class="event-icon">${icon}</div>
-        <div class="event-text"></div>
-    `;
-
-    event.querySelector(".event-text").textContent = text;
-    eventsElement.prepend(event);
+function setStatus(text) {
+    $("matchStatus").textContent = text;
 }
 
-function updateScore() {
-    document.getElementById("score").textContent =
-        userGoals + " : " + opponentGoals;
+function setPhase(text, clock) {
+    $("phase").textContent = text;
+    $("clock").textContent = clock;
 }
 
-function generateGoals(expected) {
-    const limit = Math.exp(-expected);
-    let probability = 1;
-    let goals = 0;
-
-    do {
-        goals++;
-        probability *= Math.random();
-    } while (probability > limit);
-
-    return goals - 1;
+function updateScore(user, opponent) {
+    $("score").textContent = user + " : " + opponent;
 }
 
-function generateMatchEvents(start, end, userExpected, opponentExpected) {
-    const events = [];
-
-    const userCount = generateGoals(userExpected);
-    const opponentCount = generateGoals(opponentExpected);
-
-    for (let i = 0; i < userCount; i++) {
-        events.push({
-            minute: Math.floor(Math.random() * (end - start + 1)) + start,
-            team: "user"
-        });
-    }
-
-    for (let i = 0; i < opponentCount; i++) {
-        events.push({
-            minute: Math.floor(Math.random() * (end - start + 1)) + start,
-            team: "opponent"
-        });
-    }
-
-    events.sort((a, b) => a.minute - b.minute);
-    return events;
-}
-
-function showGoals(events) {
-    return new Promise(resolve => {
-        let index = 0;
-
-        function next() {
-            if (index >= events.length) {
-                resolve();
-                return;
-            }
-
-            const event = events[index];
-
-            if (event.team === "user") {
-                userGoals++;
-                addEvent(event.minute, "⚽", "ГОЛ! Твоя команда забивает!");
-            } else {
-                opponentGoals++;
-                addEvent(event.minute, "⚽", "Гол соперника.");
-            }
-
-            updateScore();
-            document.getElementById("clock").textContent =
-                String(event.minute).padStart(2, "0") + ":00";
-
-            index++;
-            setTimeout(next, 700);
-        }
-
-        next();
-    });
-}
-
-function getExpectedGoals(difference) {
-    return {
-        user: Math.max(0.25, Math.min(2.8, 1.2 + difference * 0.045)),
-        opponent: Math.max(0.25, Math.min(2.8, 1.2 - difference * 0.045))
-    };
-}
-
-function setPhase(phase, clock, status) {
-    document.getElementById("phase").textContent = phase;
-    document.getElementById("clock").textContent = clock;
-    document.getElementById("matchStatus").textContent = status;
+function showError(message) {
+    $("error").textContent = message;
 }
 
 function wait(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function playPenalties() {
-    document.getElementById("penalties").style.display = "block";
+function addEvent(minute, icon, text) {
+    const container = $("events");
 
-    let userScore = 0;
-    let opponentScore = 0;
+    const empty = container.querySelector(".empty-event");
+    if (empty) empty.remove();
 
-    document.getElementById("phase").textContent = "СЕРИЯ ПЕНАЛЬТИ";
-    document.getElementById("clock").textContent = "ПЕНАЛЬТИ";
+    const event = document.createElement("div");
+    event.className = "event";
 
-    addEvent("П", "🥅", "Начинается серия пенальти!");
+    const minuteElement = document.createElement("div");
+    minuteElement.className = "event-minute";
+    minuteElement.textContent =
+        typeof minute === "number" ? minute + "'" : minute;
 
-    // Первые пять ударов каждой команды
-    for (let i = 0; i < 5; i++) {
-        await wait(650);
+    const iconElement = document.createElement("div");
+    iconElement.className = "event-icon";
+    iconElement.textContent = icon;
 
-        const userScored = Math.random() < 0.76;
-        if (userScored) userScore++;
+    const textElement = document.createElement("div");
+    textElement.className = "event-text";
+    textElement.textContent = text;
 
-        addEvent("П", userScored ? "⚽" : "❌",
-            userScored ? "Твоя команда реализует пенальти." :
-            "Твоя команда не забивает.");
-
-        document.getElementById("userPenalties").textContent = userScore;
-        await wait(650);
-
-        const opponentScored = Math.random() < 0.76;
-        if (opponentScored) opponentScore++;
-
-        addEvent("П", opponentScored ? "⚽" : "❌",
-            opponentScored ? "Соперник реализует пенальти." :
-            "Соперник не забивает.");
-
-        document.getElementById("opponentPenalties").textContent =
-            opponentScore;
-
-        // После пяти ударов победитель определяется только
-        // если соперник уже не может сравнять счёт.
-        const remaining = 4 - i;
-
-        if (userScore > opponentScore + remaining) break;
-        if (opponentScore > userScore + remaining) break;
-    }
-
-    // Если после пяти ударов ничья — дополнительные пары.
-    while (userScore === opponentScore) {
-        await wait(700);
-
-        const userScored = Math.random() < 0.76;
-        const opponentScored = Math.random() < 0.76;
-
-        if (userScored) userScore++;
-        if (opponentScored) opponentScore++;
-
-        addEvent("П", userScored ? "⚽" : "❌",
-            userScored ? "Точный удар твоей команды." :
-            "Промах твоей команды.");
-
-        await wait(600);
-
-        addEvent("П", opponentScored ? "⚽" : "❌",
-            opponentScored ? "Соперник забивает." :
-            "Соперник промахивается.");
-
-        document.getElementById("userPenalties").textContent = userScore;
-        document.getElementById("opponentPenalties").textContent =
-            opponentScore;
-    }
-
-    return userScore > opponentScore;
+    event.append(minuteElement, iconElement, textElement);
+    container.prepend(event);
 }
 
-function finishMatch(won, method) {
-    finished = true;
+function updateProgress(current, history) {
+    const steps = $("progress").children;
 
-    const button = document.getElementById("playButton");
-    button.disabled = true;
-    button.textContent = "МАТЧ ЗАВЕРШЁН";
+    for (let i = 0; i < 5; i++) {
+        steps[i].className = "progress-step";
 
-    document.getElementById("result").style.display = "block";
+        if (i < history.length) {
+            steps[i].classList.add("completed");
+        } else if (i === current - 1) {
+            steps[i].classList.add("active");
+        }
+    }
+}
 
-    if (won) {
-        document.getElementById("resultTitle").textContent = "ПОБЕДА";
-        document.getElementById("resultText").textContent =
-            method === "penalties"
-                ? "Твоя команда победила в серии пенальти. Ты проходишь дальше!"
-                : "Отличная игра! Твоя команда выиграла матч и проходит дальше.";
-        document.getElementById("matchStatus").textContent =
-            "Матч завершён. Твоя команда одержала победу.";
+function renderHistory(history) {
+    if (!history || !history.length) return;
+
+    $("historyTitle").style.display = "block";
+    $("history").style.display = "block";
+    $("history").innerHTML = "";
+
+    history.forEach(match => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const name = document.createElement("span");
+        name.textContent =
+            "МАТЧ " + match.matchNumber + " · " + match.opponent;
+
+        const result = document.createElement("span");
+        result.className = "history-result";
+
+        let resultText =
+            match.userGoals + " : " + match.opponentGoals;
+
+        if (match.method === "penalties") {
+            resultText +=
+                " (П " + match.userPenalties +
+                ":" + match.opponentPenalties + ")";
+        }
+
+        result.textContent =
+            resultText + (match.result === "win" ? " · ПОБЕДА" : " · ПОРАЖЕНИЕ");
+
+        item.append(name, result);
+        $("history").appendChild(item);
+    });
+}
+
+async function loadMatch() {
+    try {
+        const response = await fetch("/api/match/state", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Не удалось загрузить матч");
+        }
+
+        matchData = data;
+
+        $("matchNumber").textContent =
+            "MATCH " +
+            String(data.matchNumber).padStart(2, "0") +
+            " / 05";
+
+        $("userRating").textContent = data.userRating;
+        $("opponentRating").textContent = data.opponent.rating;
+        $("opponentName").textContent = data.opponent.name;
+
+        updateScore(0, 0);
+        updateProgress(data.matchNumber, data.history);
+        renderHistory(data.history);
+
+        setPhase("ПОДГОТОВКА К МАТЧУ", "00:00");
+
+        if (data.history.length) {
+            setStatus(
+                "Ты прошёл " + data.history.length +
+                " из 5 матчей. Следующий соперник уже ждёт."
+            );
+        } else {
+            setStatus("Команда готова к выходу на поле.");
+        }
+
+        $("playButton").disabled = false;
+        $("playButton").textContent =
+            "НАЧАТЬ МАТЧ " + data.matchNumber;
+
+    } catch (error) {
+        showError(error.message);
+
+        $("playButton").disabled = true;
+        $("playButton").textContent = "МАТЧ НЕДОСТУПЕН";
+
+        setStatus(
+            "Не удалось загрузить информацию о текущем матче."
+        );
+    }
+}
+
+function getPhase(event) {
+    if (event.minute === "П") {
+        return "СЕРИЯ ПЕНАЛЬТИ";
+    }
+
+    if (event.minute === 45) {
+        return "ПЕРЕРЫВ";
+    }
+
+    if (event.minute === 46) {
+        return "ВТОРОЙ ТАЙМ";
+    }
+
+    if (event.minute === 90) {
+        return event.text.includes("дополнительное")
+            ? "ДОПОЛНИТЕЛЬНОЕ ВРЕМЯ"
+            : "КОНЕЦ ОСНОВНОГО ВРЕМЕНИ";
+    }
+
+    if (event.minute > 90 && event.minute <= 120) {
+        return "ДОПОЛНИТЕЛЬНОЕ ВРЕМЯ";
+    }
+
+    return "ОСНОВНОЕ ВРЕМЯ";
+}
+
+function formatClock(minute) {
+    if (minute === "П") return "ПЕНАЛЬТИ";
+
+    return String(minute).padStart(2, "0") + ":00";
+}
+
+async function showMatchEvents(data) {
+    let userGoals = 0;
+    let opponentGoals = 0;
+    let userPenalties = 0;
+    let opponentPenalties = 0;
+
+    $("events").innerHTML = "";
+
+    for (const event of data.events) {
+        const phase = getPhase(event);
+
+        setPhase(phase, formatClock(event.minute));
+
+        if (event.team === "user" && event.icon === "⚽") {
+            if (event.minute === "П") {
+                userPenalties++;
+                $("userPenalties").textContent = userPenalties;
+            } else {
+                userGoals++;
+                updateScore(userGoals, opponentGoals);
+            }
+        }
+
+        if (event.team === "opponent" && event.icon === "⚽") {
+            if (event.minute === "П") {
+                opponentPenalties++;
+                $("opponentPenalties").textContent = opponentPenalties;
+            } else {
+                opponentGoals++;
+                updateScore(userGoals, opponentGoals);
+            }
+        }
+
+        if (event.minute === "П") {
+            $("penalties").style.display = "block";
+        }
+
+        addEvent(event.minute, event.icon, event.text);
+
+        setStatus(event.text);
+
+        await wait(550);
+    }
+
+    updateScore(data.userGoals, data.opponentGoals);
+}
+
+function showResult(data) {
+    $("result").style.display = "block";
+
+    if (data.won) {
+        $("resultTitle").textContent =
+            data.draftStatus === "completed"
+                ? "ЧЕМПИОН!"
+                : "ПОБЕДА";
+
+        $("resultText").textContent =
+            data.draftStatus === "completed"
+                ? "Невероятно! Ты выиграл все пять матчей и стал чемпионом драфта."
+                : "Отличная игра! Ты проходишь в следующий раунд.";
+
+        $("reward").textContent =
+            "+" + data.reward + " МОНЕТ";
+
+        setStatus(
+            data.draftStatus === "completed"
+                ? "СЕРИЯ ЗАВЕРШЕНА. ТЫ ЧЕМПИОН!"
+                : "Победа! Следующий соперник уже ждёт тебя."
+        );
+
     } else {
-        document.getElementById("resultTitle").textContent = "ПОРАЖЕНИЕ";
-        document.getElementById("resultText").textContent =
-            method === "penalties"
-                ? "Твоя команда уступила в серии пенальти. Текущая серия завершена."
-                : "Соперник оказался сильнее. Текущая серия драфта завершена.";
-        document.getElementById("matchStatus").textContent =
-            "Матч завершён. На этот раз победа досталась сопернику.";
+        $("resultTitle").textContent = "ПОРАЖЕНИЕ";
+
+        $("resultText").textContent =
+            "Твоя серия драфта завершена. Все заработанные ранее монеты остаются у тебя.";
+
+        $("reward").textContent = "Награда за этот матч: 0";
+
+        setStatus("Матч завершён. Серия драфта окончена.");
+    }
+
+    if (data.method === "penalties") {
+        $("resultText").textContent +=
+            " Победитель определён в серии пенальти.";
+    }
+
+    $("playButton").disabled = true;
+
+    if (data.draftStatus === "completed") {
+        $("playButton").textContent = "СЕРИЯ ЗАВЕРШЕНА";
+    } else if (!data.won) {
+        $("playButton").textContent = "ДРАФТ ЗАВЕРШЁН";
+    } else {
+        $("playButton").textContent = "МАТЧ ЗАВЕРШЁН";
     }
 }
 
 async function playMatch() {
-    if (finished) return;
+    if (playing || !matchData) return;
 
-    const button = document.getElementById("playButton");
-    button.disabled = true;
-    button.textContent = "МАТЧ ИДЁТ...";
+    playing = true;
 
-    const difference = userTeamRating - opponentRating;
-    const expected = getExpectedGoals(difference);
+    $("playButton").disabled = true;
+    $("playButton").textContent = "ПРОВОДИМ МАТЧ...";
+    showError("");
 
-    setPhase("ПЕРВЫЙ ТАЙМ", "00:00", "Свисток! Матч начинается.");
-    addEvent("1", "🏁", "Главный судья начинает матч.");
+    setPhase("РАСЧЁТ МАТЧА", "00:00");
+    setStatus("Судья готов дать стартовый свисток...");
 
-    await wait(600);
+    try {
+        const response = await fetch("/api/match/play", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
 
-    const firstHalf = generateMatchEvents(
-        1, 45, expected.user / 2, expected.opponent / 2
-    );
+        const data = await response.json();
 
-    await showGoals(firstHalf);
+        if (!response.ok) {
+            throw new Error(data.error || "Ошибка проведения матча");
+        }
 
-    setPhase("ПЕРЕРЫВ", "45:00", "Перерыв. Команды отправляются в раздевалки.");
-    addEvent("45", "⏸️", "Свисток на перерыв.");
-    await wait(1000);
+        await showMatchEvents(data);
+        showResult(data);
 
-    setPhase("ВТОРОЙ ТАЙМ", "46:00", "Начинается второй тайм.");
-    addEvent("46", "🏁", "Второй тайм начался.");
+        // Обновляем историю серии
+        await wait(300);
 
-    const secondHalf = generateMatchEvents(
-        46, 90, expected.user / 2, expected.opponent / 2
-    );
+        try {
+            const stateResponse = await fetch("/api/match/state", {
+                credentials: "same-origin"
+            });
 
-    await showGoals(secondHalf);
+            if (stateResponse.ok) {
+                const state = await stateResponse.json();
+                renderHistory(state.history);
+                updateProgress(state.matchNumber, state.history);
+            }
+        } catch (historyError) {
+            console.error(historyError);
+        }
 
-    setPhase("КОНЕЦ ОСНОВНОГО ВРЕМЕНИ", "90:00",
-        "Основное время завершено.");
-    addEvent("90", "⏱️", "Свисток. Основное время окончено.");
-    await wait(900);
+    } catch (error) {
+        showError(error.message);
 
-    if (userGoals !== opponentGoals) {
-        finishMatch(userGoals > opponentGoals, "regular");
-        return;
+        setStatus("Не удалось провести матч. Попробуй ещё раз.");
+
+        $("playButton").disabled = false;
+        $("playButton").textContent = "ПОВТОРИТЬ ПОПЫТКУ";
+
+    } finally {
+        playing = false;
     }
-
-    // Дополнительное время
-    setPhase("ДОПОЛНИТЕЛЬНОЕ ВРЕМЯ", "90:00",
-        "Ничья! Команды сыграют ещё 30 минут.");
-    addEvent("90", "⏱️", "Назначено дополнительное время.");
-    await wait(900);
-
-    const extraTime = generateMatchEvents(
-        91, 120, expected.user * 0.28, expected.opponent * 0.28
-    );
-
-    await showGoals(extraTime);
-
-    setPhase("КОНЕЦ ДОПОЛНИТЕЛЬНОГО ВРЕМЕНИ", "120:00",
-        "Дополнительное время завершено.");
-    addEvent("120", "⏱️", "Свисток. Дополнительное время окончено.");
-    await wait(900);
-
-    if (userGoals !== opponentGoals) {
-        finishMatch(userGoals > opponentGoals, "extra");
-        return;
-    }
-
-    // Пенальти
-    setPhase("СЕРИЯ ПЕНАЛЬТИ", "120:00",
-        "Ничья сохраняется. Победителя определит серия пенальти.");
-    addEvent("120", "🥅", "Матч переходит к серии пенальти.");
-
-    const won = await playPenalties();
-    finishMatch(won, "penalties");
 }
+
+loadMatch();
 </script>
 
 </body>
 </html>
+
+
 
