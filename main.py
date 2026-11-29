@@ -40,7 +40,9 @@ def players_page():
     @web_app.get("/team")
 def team_page():
     return render_template("team.html")
-
+@web_app.get("/match")
+def match_page():
+    return render_template("match.html")
 
 async def start(
     update: Update,
