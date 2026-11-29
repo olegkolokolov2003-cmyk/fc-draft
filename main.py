@@ -92,6 +92,51 @@ def get_db_connection():
         raise RuntimeError("Не задан DATABASE_URL")
 
     return psycopg.connect(database_url, sslmode="require")
+    def verify_telegram_data(init_data):
+    if not init_data or not TOKEN:
+        return None
+
+    try:
+        data = dict(parse_qsl(init_data))
+        received_hash = data.pop("hash", None)
+
+        if not received_hash:
+            return None
+
+        auth_date = int(data.get("auth_date", "0"))
+
+        if auth_date > time.time() + 30 or time.time() - auth_date > 86400:
+            return None
+
+        data_check_string = "\n".join(
+            f"{key}={value}"
+            for key, value in sorted(data.items())
+        )
+
+        secret_key = hmac.new(
+            b"WebAppData",
+            TOKEN.encode(),
+            hashlib.sha256
+        ).digest()
+
+        calculated_hash = hmac.new(
+            secret_key,
+            data_check_string.encode(),
+            hashlib.sha256
+        ).hexdigest()
+
+        if not hmac.compare_digest(calculated_hash, received_hash):
+            return None
+
+        user = json.loads(data.get("user", "{}"))
+
+        if not user.get("id"):
+            return None
+
+        return user
+
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return None
 
 
 def init_db():
@@ -348,11 +393,7 @@ async def start(
         reply_markup=reply_markup
     )
 
-    await update.message.reply_text(
-        "⚽ Добро пожаловать в FC DRAFT!\n\n"
-        "Скоро здесь начнётся твой путь к футбольной команде мечты.\n\n"
-        "Готовься собирать состав, побеждать и зарабатывать монеты!"
-    )
+    
 
 
 async def run_bot():
@@ -390,14 +431,12 @@ def run_web():
 
 
 if __name__ == "__main__":
-        init_db()
     if not TOKEN:
         raise RuntimeError("Не задан BOT_TOKEN")
 
-    web_thread = threading.Thread(
-        target=run_web,
-        daemon=True
-    )
+    init_db()
+
+    web_thread = threading.Thread(target=run_web, daemon=True)
     web_thread.start()
 
     asyncio.run(run_bot())
