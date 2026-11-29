@@ -917,8 +917,15 @@ function showToast(message){
  setTimeout(()=>toast.classList.remove("show"),2500);
 }
 
+console.log("FC DRAFT: скрипт запущен");
+console.log("Игроков загружено:", players.length);
+console.log("Выбранная схема:", formation);
+console.log("Позиции:", getPositions());
+
 renderPitch();
-selectSlot("GK_3_0","GK");
+
+console.log("FC DRAFT: поле отрисовано");
+selectSlot("GK_3_0", "GK");
 </script>
 </body>
 </html>
