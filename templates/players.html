@@ -309,6 +309,18 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 12px;
 }
+    .bench-card.bench-selected {
+    border: 2px solid #e7bd69;
+    background: linear-gradient(160deg, #59482b, #27364b);
+    box-shadow: 0 0 14px rgba(231,189,105,0.3);
+    transform: translateY(-3px);
+    cursor: pointer;
+}
+
+.bench-card {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
 
 .bench-card .bench-rating {
     color: #e7bd69;
@@ -340,6 +352,21 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+  .slot.swap-target {
+    border: 2px solid rgba(231,189,105,0.8);
+    box-shadow: 0 0 12px rgba(231,189,105,0.25);
+    cursor: pointer;
+    animation: swapPulse 1.5s infinite;
+}
+
+@keyframes swapPulse {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(231,189,105,0.2);
+    }
+    50% {
+        box-shadow: 0 0 15px rgba(231,189,105,0.55);
+    }
+}  
 </style>
 </head>
 <body>
@@ -418,6 +445,7 @@ let squad = {};
 
 let bench = [];
 let benchMode = false;
+let selectedBenchIndex = null;
 const benchPositions = [
     { type: "GK", title: "Запасной вратарь" },
     { type: "DEF", title: "Запасной защитник 1" },
@@ -567,7 +595,8 @@ function renderPitch(){
    const button = document.createElement("button");
    button.className = "slot"+
     (selectedSlot===key ? " selected" : "")+
-    (player ? " filled" : "");
+    (player ? " filled" : "")+
+    (selectedBenchIndex !== null && player ? " swap-target" : "");
 
    button.dataset.slotKey = key;
 
@@ -599,19 +628,21 @@ if (benchContainer && benchCounter) {
         `;
     } else {
         benchContainer.innerHTML = bench.map((player, index) => {
-            const slot = benchPositions[index];
+    const slot = benchPositions[index];
+    const selected = selectedBenchIndex === index;
 
-            return `
-                <div class="bench-card">
-                    <div class="bench-rating">${player.rating}</div>
-                    <div class="bench-position">
-                        ${slot ? slot.type : ""}
-                    </div>
-                    <div class="bench-name">${player.name}</div>
-                    ${getNationFlag(player.nation)}
-                </div>
-            `;
-        }).join("");
+    return `
+        <div class="bench-card ${selected ? "bench-selected" : ""}"
+             onclick="selectBenchPlayer(${index})">
+
+            <div class="bench-rating">${player.rating}</div>
+            <div class="bench-position">${slot ? slot.type : ""}</div>
+            <div class="bench-name">${player.name}</div>
+            ${getNationFlag(player.nation)}
+
+        </div>
+    `;
+}).join("");
     }
 }
 
@@ -798,15 +829,59 @@ if (benchContainer && benchCounter) {
 }
 
 
+function selectBenchPlayer(index) {
+    if (benchMode && bench.length !== 7) return;
 
+    if (selectedBenchIndex === index) {
+        selectedBenchIndex = null;
+    } else {
+        selectedBenchIndex = index;
+    }
+
+    renderPitch();
+}
 function selectSlot(key, position) {
+
+    // Если выбран запасной — выполняем замену
+    if (selectedBenchIndex !== null) {
+        const incoming = bench[selectedBenchIndex];
+        const outgoing = squad[key];
+
+        if (!incoming || !outgoing) return;
+        if (
+    !incoming.positions ||
+    !incoming.positions.includes(position)
+) {
+    return;
+}
+
+        const categories = {
+            GK: ["GK"],
+            DEF: ["LB", "RB", "CB", "LWB", "RWB"],
+            MID: ["CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"],
+            ATT: ["ST", "CF", "LW", "RW", "LF", "RF"]
+        };
+
+        const benchType = benchPositions[selectedBenchIndex].type;
+
+        if (!categories[benchType].includes(position)) {
+            return;
+        }
+
+        squad[key] = incoming;
+        bench[selectedBenchIndex] = outgoing;
+
+        selectedBenchIndex = null;
+
+        renderPitch();
+        return;
+    }
+
     // Во время выбора запасных поле недоступно
     if (benchMode) return;
 
-    // Нельзя переключаться, пока не выбран игрок
     if (selectedSlot !== null) return;
 
-    // Нельзя повторно открывать заполненную позицию
     if (squad[key]) return;
 
     selectedSlot = key;
