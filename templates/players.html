@@ -141,8 +141,8 @@ function renderPitch(){
  getPositions().forEach((line,index)=>{
   const row = document.createElement("div");
   row.className = "line";
-  line.forEach((position)=>{
-   const key = position + "_" + index + "_" + line.indexOf(position);
+  line.forEach((position, positionIndex)=>{
+   const key = position + "_" + index + "_" + positionIndex;
    const player = squad[key];
    const button = document.createElement("button");
    button.className = "slot" + (selectedSlot===key?" selected":"");
