@@ -791,40 +791,88 @@ function goBack(){
 }
 
 
-async function finishSquad(){
-    if(Object.keys(squad).length !== 11) return;
+async function finishSquad() {
+    if (Object.keys(squad).length !== 11) return;
 
-    const team = Object.values(squad);
-    const chemistry = [];
+    const formationRows = getPositions();
+    const neighbors = new Map();
 
-    for(let i = 0; i < team.length; i++){
-        for(let j = i + 1; j < team.length; j++){
-            const a = team[i];
-            const b = team[j];
+    function addNeighbor(a, b) {
+        if (!neighbors.has(a)) neighbors.set(a, new Set());
+        if (!neighbors.has(b)) neighbors.set(b, new Set());
 
-            const sameClub = a.club === b.club;
-            const sameNation = a.nation === b.nation;
-
-            let color = "red";
-
-            if(sameClub && sameNation) color = "green";
-            else if(sameClub || sameNation) color = "yellow";
-
-            chemistry.push({
-                playerA: a.id,
-                playerB: b.id,
-                color: color
-            });
-        }
+        neighbors.get(a).add(b);
+        neighbors.get(b).add(a);
     }
 
-    const points = chemistry.reduce((total, link) => {
-        if(link.color === "green") return total + 2;
-        if(link.color === "yellow") return total + 1;
-        return total;
-    }, 0);
+    const rows = formationRows.map((line, rowIndex) => {
+        return line.map((position, positionIndex) => ({
+            key: position + "_" + rowIndex + "_" + positionIndex,
+            x: positionIndex - (line.length - 1) / 2
+        }));
+    });
 
-    const chemistryScore = Math.round(points / 110 * 100);
+    rows.forEach(line => {
+        for (let i = 0; i < line.length - 1; i++) {
+            addNeighbor(line[i].key, line[i + 1].key);
+        }
+    });
+
+    for (let r = 0; r < rows.length - 1; r++) {
+        const current = rows[r];
+        const next = rows[r + 1];
+
+        current.forEach(a => {
+            const nearest = next.reduce((best, b) =>
+                Math.abs(a.x - b.x) < Math.abs(a.x - best.x) ? b : best
+            );
+
+            addNeighbor(a.key, nearest.key);
+        });
+
+        next.forEach(b => {
+            const nearest = current.reduce((best, a) =>
+                Math.abs(a.x - b.x) < Math.abs(b.x - best.x) ? a : best
+            );
+
+            addNeighbor(nearest.key, b.key);
+        });
+    }
+
+    const chemistry = [];
+    let totalBestPoints = 0;
+
+    Object.entries(squad).forEach(([slot, player]) => {
+        let bestPoints = 0;
+
+        (neighbors.get(slot) || new Set()).forEach(neighborSlot => {
+            const neighbor = squad[neighborSlot];
+            if (!neighbor) return;
+
+            let points = 0;
+
+            if (player.club && player.club === neighbor.club) points += 5;
+            if (player.nation && player.nation === neighbor.nation) points += 3;
+            if (player.league && player.league === neighbor.league) points += 2;
+
+            bestPoints = Math.max(bestPoints, points);
+
+            let color = "red";
+            if (points >= 5) color = "green";
+            else if (points > 0) color = "yellow";
+
+            chemistry.push({
+                playerA: player.id,
+                playerB: neighbor.id,
+                color,
+                points
+            });
+        });
+
+        totalBestPoints += bestPoints;
+    });
+
+    const chemistryScore = Math.round(totalBestPoints / 110 * 100);
 
     try {
         const response = await fetch("/api/draft/save-squad", {
@@ -835,13 +883,14 @@ async function finishSquad(){
             body: JSON.stringify({
                 draftId: sessionStorage.getItem("fcDraftId"),
                 squad: squad,
+                formation: formation,
                 chemistryScore: chemistryScore
             })
         });
 
         const data = await response.json();
 
-        if(!response.ok){
+        if (!response.ok) {
             throw new Error(data.error || "Ошибка сохранения состава");
         }
 
@@ -851,7 +900,7 @@ async function finishSquad(){
 
         window.location.href = "/team";
 
-    } catch(error) {
+    } catch (error) {
         alert("Не удалось сохранить состав. Попробуй ещё раз.");
         console.error(error);
     }
