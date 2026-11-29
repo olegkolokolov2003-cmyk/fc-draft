@@ -111,26 +111,11 @@ CLUB_LEAGUES = {
 
 
 OPPONENTS = {
-    1: {
-        "name": "ACADEMY FC",
-        "rating": 76
-    },
-    2: {
-        "name": "UNITED FC",
-        "rating": 78
-    },
-    3: {
-        "name": "ROYAL FC",
-        "rating": 81
-    },
-    4: {
-        "name": "ELITE FC",
-        "rating": 84
-    },
-    5: {
-        "name": "CHAMPIONS FC",
-        "rating": 87
-    }
+    1: {"name": "ACADEMY FC", "rating": 76},
+    2: {"name": "UNITED FC", "rating": 78},
+    3: {"name": "ROYAL FC", "rating": 81},
+    4: {"name": "ELITE FC", "rating": 84},
+    5: {"name": "CHAMPIONS FC", "rating": 87}
 }
 
 
@@ -140,6 +125,31 @@ MATCH_REWARDS = {
     3: 200,
     4: 250,
     5: 500
+}
+
+
+PACKS = {
+    "bronze": {
+        "id": "bronze",
+        "name": "Bronze Pack",
+        "cost": 250,
+        "minRating": 75,
+        "count": 3
+    },
+    "gold": {
+        "id": "gold",
+        "name": "Gold Pack",
+        "cost": 700,
+        "minRating": 82,
+        "count": 3
+    },
+    "elite": {
+        "id": "elite",
+        "name": "Elite Pack",
+        "cost": 1500,
+        "minRating": 86,
+        "count": 3
+    }
 }
 
 
@@ -257,7 +267,6 @@ def init_db():
             )
         """)
 
-        # Миграции для существующей базы
         con.execute("""
             ALTER TABLE draft_sessions
             ADD COLUMN IF NOT EXISTS bench JSONB
@@ -313,6 +322,74 @@ def init_db():
             ADD COLUMN IF NOT EXISTS events JSONB
             NOT NULL DEFAULT '[]'::jsonb
         """)
+
+        # Коллекция футболистов
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS player_collection (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT NOT NULL
+                    REFERENCES game_users(telegram_id),
+                player_id TEXT NOT NULL,
+                quantity INTEGER NOT NULL DEFAULT 1,
+                acquired_at TIMESTAMPTZ DEFAULT NOW(),
+                updated_at TIMESTAMPTZ DEFAULT NOW(),
+                source TEXT DEFAULT 'pack',
+                UNIQUE (telegram_id, player_id)
+            )
+        """)
+
+        # История открытия паков
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS pack_openings (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT NOT NULL
+                    REFERENCES game_users(telegram_id),
+                pack_type TEXT NOT NULL,
+                cost INTEGER NOT NULL,
+                players JSONB NOT NULL,
+                request_id TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        """)
+
+        con.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            pack_openings_request_unique
+            ON pack_openings (telegram_id, request_id)
+            WHERE request_id IS NOT NULL
+        """)
+
+
+# --------------------------------------------------
+# КАТАЛОГ ИГРОКОВ
+# --------------------------------------------------
+
+def load_player_catalog():
+    with open("players.json", "r", encoding="utf-8") as file:
+        player_data = json.load(file)
+
+    players = player_data.get("players", [])
+
+    for player in players:
+        player["league"] = CLUB_LEAGUES.get(
+            player.get("club"),
+            "other"
+        )
+
+    return players
+
+
+def public_player_data(player):
+    return {
+        "id": player["id"],
+        "name": player["name"],
+        "rating": int(player["rating"]),
+        "positions": player.get("positions", []),
+        "nation": player.get("nation"),
+        "club": player.get("club"),
+        "league": player.get("league", "other"),
+        "era": player.get("era")
+    }
 
 
 # --------------------------------------------------
@@ -372,7 +449,6 @@ def generate_penalties():
 
     events = []
 
-    # Первые пять ударов
     for _ in range(5):
         user_scored = random.random() < 0.76
         opponent_scored = random.random() < 0.76
@@ -416,7 +492,6 @@ def generate_penalties():
         if opponent_score > user_score + remaining:
             break
 
-    # Дополнительные пары ударов
     while user_score == opponent_score:
         user_scored = random.random() < 0.76
         opponent_scored = random.random() < 0.76
@@ -469,7 +544,6 @@ def simulate_match(user_rating, opponent_rating):
     opponent_goals = 0
     events = []
 
-    # Первый тайм
     u, o, first_events = generate_match_events(
         1,
         45,
@@ -488,7 +562,6 @@ def simulate_match(user_rating, opponent_rating):
         "text": "Перерыв. Команды отправляются в раздевалки."
     })
 
-    # Второй тайм
     u, o, second_events = generate_match_events(
         46,
         90,
@@ -511,7 +584,6 @@ def simulate_match(user_rating, opponent_rating):
     user_penalties = None
     opponent_penalties = None
 
-    # Дополнительное время
     if user_goals == opponent_goals:
         method = "extra"
 
@@ -540,7 +612,6 @@ def simulate_match(user_rating, opponent_rating):
             "text": "Дополнительное время завершено."
         })
 
-    # Пенальти
     if user_goals == opponent_goals:
         method = "penalties"
 
@@ -619,6 +690,339 @@ def api_auth():
 
 
 # --------------------------------------------------
+# ПРОФИЛЬ ИГРОКА
+# --------------------------------------------------
+
+@web_app.get("/api/profile")
+@login_required
+def api_profile():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        player = con.execute("""
+            SELECT username, coins, total_wins, total_matches
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+        collection = con.execute("""
+            SELECT COALESCE(SUM(quantity), 0)
+            FROM player_collection
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+        completed_drafts = con.execute("""
+            SELECT COUNT(*)
+            FROM draft_sessions
+            WHERE telegram_id = %s
+              AND status = 'completed'
+        """, (telegram_id,)).fetchone()
+
+    if not player:
+        return jsonify({"error": "Игрок не найден"}), 404
+
+    return jsonify({
+        "success": True,
+        "username": player[0] or "Игрок",
+        "coins": player[1],
+        "totalWins": player[2],
+        "totalMatches": player[3],
+        "collectionCount": collection[0],
+        "completedDrafts": completed_drafts[0]
+    })
+
+
+# --------------------------------------------------
+# МАГАЗИН: СПИСОК ПАКОВ
+# --------------------------------------------------
+
+@web_app.get("/api/shop/packs")
+@login_required
+def api_shop_packs():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        player = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    if not player:
+        return jsonify({"error": "Игрок не найден"}), 404
+
+    return jsonify({
+        "success": True,
+        "coins": player[0],
+        "packs": list(PACKS.values())
+    })
+
+
+# --------------------------------------------------
+# МАГАЗИН: ОТКРЫТИЕ ПАКА
+# --------------------------------------------------
+
+@web_app.post("/api/shop/open")
+@login_required
+def api_open_pack():
+    telegram_id = session.get("telegram_id")
+    body = request.get_json(silent=True) or {}
+
+    pack_type = body.get("packType")
+    request_id = body.get("requestId")
+
+    pack = PACKS.get(pack_type)
+
+    if not pack:
+        return jsonify({
+            "error": "Неизвестный тип пака"
+        }), 400
+
+    if request_id is not None:
+        if (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+            or len(request_id) > 100
+        ):
+            return jsonify({
+                "error": "Некорректный идентификатор запроса"
+            }), 400
+
+    try:
+        catalog = load_player_catalog()
+    except (OSError, json.JSONDecodeError):
+        logging.exception("Не удалось загрузить players.json")
+        return jsonify({
+            "error": "Не удалось загрузить каталог игроков"
+        }), 500
+
+    candidates = [
+        player for player in catalog
+        if int(player.get("rating", 0)) >= pack["minRating"]
+    ]
+
+    if len(candidates) < pack["count"]:
+        return jsonify({
+            "error": "Недостаточно игроков для открытия пака"
+        }), 500
+
+    with get_db_connection() as con:
+
+        # Блокировка строки игрока защищает баланс
+        # от одновременного открытия нескольких паков.
+        account = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        if not account:
+            return jsonify({
+                "error": "Игрок не найден"
+            }), 404
+
+        current_coins = account[0]
+
+        # Защита от повторного списания при повторном запросе.
+        if request_id:
+            previous = con.execute("""
+                SELECT pack_type, players
+                FROM pack_openings
+                WHERE telegram_id = %s
+                  AND request_id = %s
+            """, (telegram_id, request_id)).fetchone()
+
+            if previous:
+                if previous[0] != pack_type:
+                    return jsonify({
+                        "error": "Идентификатор уже использован"
+                    }), 409
+
+                return jsonify({
+                    "success": True,
+                    "alreadyOpened": True,
+                    "packType": pack_type,
+                    "coins": current_coins,
+                    "cards": previous[1]
+                })
+
+        if current_coins < pack["cost"]:
+            return jsonify({
+                "error": "Недостаточно монет",
+                "coins": current_coins,
+                "required": pack["cost"]
+            }), 400
+
+        # Три разных футболиста в одном паке.
+        selected_players = random.sample(
+            candidates,
+            pack["count"]
+        )
+
+        cards = [
+            public_player_data(player)
+            for player in selected_players
+        ]
+
+        new_balance = current_coins - pack["cost"]
+
+        con.execute("""
+            UPDATE game_users
+            SET coins = %s
+            WHERE telegram_id = %s
+        """, (new_balance, telegram_id))
+
+        # Добавляем карточки в коллекцию.
+        for card in cards:
+            con.execute("""
+                INSERT INTO player_collection (
+                    telegram_id,
+                    player_id,
+                    quantity,
+                    source
+                )
+                VALUES (%s, %s, 1, 'pack')
+                ON CONFLICT (telegram_id, player_id)
+                DO UPDATE SET
+                    quantity = player_collection.quantity + 1,
+                    updated_at = NOW()
+            """, (telegram_id, card["id"]))
+
+        con.execute("""
+            INSERT INTO pack_openings (
+                telegram_id,
+                pack_type,
+                cost,
+                players,
+                request_id
+            )
+            VALUES (%s, %s, %s, %s::jsonb, %s)
+        """, (
+            telegram_id,
+            pack_type,
+            pack["cost"],
+            json.dumps(cards, ensure_ascii=False),
+            request_id
+        ))
+
+    return jsonify({
+        "success": True,
+        "alreadyOpened": False,
+        "packType": pack_type,
+        "coins": new_balance,
+        "cards": cards
+    })
+
+
+# --------------------------------------------------
+# КОЛЛЕКЦИЯ ИГРОКА
+# --------------------------------------------------
+
+@web_app.get("/api/collection")
+@login_required
+def api_collection():
+    telegram_id = session.get("telegram_id")
+
+    try:
+        catalog = load_player_catalog()
+    except (OSError, json.JSONDecodeError):
+        logging.exception("Не удалось загрузить players.json")
+        return jsonify({
+            "error": "Не удалось загрузить каталог игроков"
+        }), 500
+
+    players_by_id = {
+        player["id"]: player
+        for player in catalog
+    }
+
+    with get_db_connection() as con:
+        rows = con.execute("""
+            SELECT player_id, quantity, acquired_at, source
+            FROM player_collection
+            WHERE telegram_id = %s
+            ORDER BY updated_at DESC
+        """, (telegram_id,)).fetchall()
+
+        account = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    collection = []
+
+    for row in rows:
+        player_id = row[0]
+        player = players_by_id.get(player_id)
+
+        if not player:
+            continue
+
+        card = public_player_data(player)
+        card["playerId"] = player_id
+        card["quantity"] = row[1]
+        card["acquiredAt"] = (
+            row[2].isoformat() if row[2] else None
+        )
+        card["source"] = row[3]
+
+        collection.append(card)
+
+    return jsonify({
+        "success": True,
+        "coins": account[0] if account else 0,
+        "count": sum(card["quantity"] for card in collection),
+        "uniqueCount": len(collection),
+        "players": collection
+    })
+
+
+# --------------------------------------------------
+# РЕЙТИНГ ИГРОКОВ
+# --------------------------------------------------
+
+@web_app.get("/api/leaderboard")
+@login_required
+def api_leaderboard():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        rows = con.execute("""
+            SELECT
+                telegram_id,
+                username,
+                total_wins,
+                total_matches,
+                coins
+            FROM game_users
+            ORDER BY
+                total_wins DESC,
+                coins DESC,
+                total_matches ASC
+            LIMIT 50
+        """).fetchall()
+
+    leaderboard = []
+
+    for index, row in enumerate(rows, start=1):
+        leaderboard.append({
+            "place": index,
+            "username": row[1] or "Игрок",
+            "wins": row[2],
+            "matches": row[3],
+            "coins": row[4],
+            "isMe": row[0] == telegram_id
+        })
+
+    return jsonify({
+        "success": True,
+        "players": leaderboard
+    })
+
+
+# --------------------------------------------------
 # СОЗДАНИЕ НОВОГО ДРАФТА
 # --------------------------------------------------
 
@@ -628,7 +1032,6 @@ def api_start_draft():
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
-
         con.execute("""
             UPDATE draft_sessions
             SET status = 'abandoned'
@@ -731,12 +1134,16 @@ def api_save_squad():
             "error": "Позиции не соответствуют схеме"
         }), 400
 
-    with open("players.json", "r", encoding="utf-8") as file:
-        player_data = json.load(file)
+    try:
+        player_data = load_player_catalog()
+    except (OSError, json.JSONDecodeError):
+        return jsonify({
+            "error": "Не удалось загрузить игроков"
+        }), 500
 
     valid_players = {
         player["id"]: player
-        for player in player_data["players"]
+        for player in player_data
     }
 
     selected_ids = []
@@ -787,11 +1194,6 @@ def api_save_squad():
             }), 400
 
         canonical_player = dict(real_player)
-        canonical_player["league"] = CLUB_LEAGUES.get(
-            real_player["club"],
-            "other"
-        )
-
         canonical_squad[slot_key] = canonical_player
 
     bench_categories = [
@@ -842,11 +1244,6 @@ def api_save_squad():
             }), 400
 
         canonical_player = dict(real_player)
-        canonical_player["league"] = CLUB_LEAGUES.get(
-            real_player["club"],
-            "other"
-        )
-
         canonical_bench.append(canonical_player)
 
     if len(set(selected_ids)) != 18:
@@ -873,7 +1270,6 @@ def api_save_squad():
         for key in canonical_squad
     }
 
-    # Связи внутри линий
     for row_index, row in enumerate(formation_rows):
         for position_index in range(len(row) - 1):
             a = f"{row[position_index]}_{row_index}_{position_index}"
@@ -882,7 +1278,6 @@ def api_save_squad():
             neighbors[a].add(b)
             neighbors[b].add(a)
 
-    # Связи между линиями
     for row_index in range(len(formation_rows) - 1):
         current_row = formation_rows[row_index]
         next_row = formation_rows[row_index + 1]
@@ -1082,8 +1477,6 @@ def api_play_match():
 
     with get_db_connection() as con:
 
-        # Блокируем драфт на время расчёта,
-        # чтобы нельзя было провести один матч дважды.
         draft = con.execute("""
             SELECT id, match_number, squad,
                    chemistry_score, reward_coins
@@ -1168,7 +1561,6 @@ def api_play_match():
             new_status = "lost"
             next_match = match_number
 
-        # Сохраняем результат матча
         con.execute("""
             INSERT INTO draft_matches (
                 draft_id,
@@ -1201,7 +1593,6 @@ def api_play_match():
             json.dumps(result["events"], ensure_ascii=False)
         ))
 
-        # Обновляем состояние серии
         con.execute("""
             UPDATE draft_sessions
             SET status = %s,
@@ -1215,7 +1606,6 @@ def api_play_match():
             draft_id
         ))
 
-        # Обновляем монеты и статистику игрока
         con.execute("""
             UPDATE game_users
             SET coins = coins + %s,
@@ -1227,6 +1617,14 @@ def api_play_match():
             1 if won else 0,
             telegram_id
         ))
+
+        balance = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+        current_coins = balance[0] if balance else 0
 
     return jsonify({
         "success": True,
@@ -1241,6 +1639,7 @@ def api_play_match():
         "won": won,
         "reward": reward,
         "totalReward": new_reward_total,
+        "coins": current_coins,
         "nextMatch": next_match,
         "draftStatus": new_status,
         "events": result["events"]
@@ -1265,16 +1664,10 @@ def draft_page():
 @web_app.get("/players")
 @login_required
 def players_page():
-    with open("players.json", "r", encoding="utf-8") as file:
-        player_data = json.load(file)
-
-    players = player_data["players"]
-
-    for player in players:
-        player["league"] = CLUB_LEAGUES.get(
-            player["club"],
-            "other"
-        )
+    try:
+        players = load_player_catalog()
+    except (OSError, json.JSONDecodeError):
+        return "Не удалось загрузить игроков", 500
 
     return render_template(
         "players.html",
@@ -1366,6 +1759,9 @@ if __name__ == "__main__":
     if not TOKEN:
         raise RuntimeError("Не задан BOT_TOKEN")
 
+    if not os.getenv("FLASK_SECRET_KEY"):
+        raise RuntimeError("Не задан FLASK_SECRET_KEY")
+
     init_db()
 
     web_thread = threading.Thread(
@@ -1376,6 +1772,7 @@ if __name__ == "__main__":
     web_thread.start()
 
     asyncio.run(run_bot())
+
 
 
 
