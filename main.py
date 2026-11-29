@@ -97,7 +97,7 @@ CLUB_LEAGUES = {
     "corinthians": "brazil",
     "benfica": "portugal",
     "psv": "eredivisie",
-    "dynamo_moscow": "russia"
+    "dynamo_moscow": "russia",
     "aston_villa": "premier",
     "al_nassr": "saudi",
     "al_ittihad": "saudi",
