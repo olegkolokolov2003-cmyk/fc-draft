@@ -1,0 +1,36 @@
+
+{
+  "version": 1,
+  "players": [
+    {"id":"p001","name":"Kylian Mbappe","rating":92,"positions":["ST","LW"],"club":"real_madrid","nation":"france","era":"modern"},
+    {"id":"p002","name":"Erling Haaland","rating":91,"positions":["ST"],"club":"manchester_city","nation":"norway","era":"modern"},
+    {"id":"p003","name":"Jude Bellingham","rating":90,"positions":["CM","CAM"],"club":"real_madrid","nation":"england","era":"modern"},
+    {"id":"p004","name":"Vinicius Junior","rating":91,"positions":["LW"],"club":"real_madrid","nation":"brazil","era":"modern"},
+    {"id":"p005","name":"Mohamed Salah","rating":90,"positions":["RW"],"club":"liverpool","nation":"egypt","era":"modern"},
+    {"id":"p006","name":"Kevin De Bruyne","rating":91,"positions":["CM","CAM"],"club":"napoli","nation":"belgium","era":"modern"},
+    {"id":"p007","name":"Rodri","rating":91,"positions":["CDM","CM"],"club":"manchester_city","nation":"spain","era":"modern"},
+    {"id":"p008","name":"Bukayo Saka","rating":88,"positions":["RW","RM"],"club":"arsenal","nation":"england","era":"modern"},
+    {"id":"p009","name":"Phil Foden","rating":88,"positions":["CAM","RW","CM"],"club":"manchester_city","nation":"england","era":"modern"},
+    {"id":"p010","name":"William Saliba","rating":87,"positions":["CB"],"club":"arsenal","nation":"france","era":"modern"},
+    {"id":"p011","name":"Virgil van Dijk","rating":89,"positions":["CB"],"club":"liverpool","nation":"netherlands","era":"modern"},
+    {"id":"p012","name":"Alisson Becker","rating":89,"positions":["GK"],"club":"liverpool","nation":"brazil","era":"modern"},
+    {"id":"p013","name":"Thibaut Courtois","rating":90,"positions":["GK"],"club":"real_madrid","nation":"belgium","era":"modern"},
+    {"id":"p014","name":"Achraf Hakimi","rating":88,"positions":["RB","RM"],"club":"psg","nation":"morocco","era":"modern"},
+    {"id":"p015","name":"Theo Hernandez","rating":87,"positions":["LB","LM"],"club":"al_hilal","nation":"france","era":"modern"},
+    {"id":"p016","name":"Harry Kane","rating":90,"positions":["ST"],"club":"bayern_munich","nation":"england","era":"modern"},
+    {"id":"p017","name":"Son Heung-min","rating":87,"positions":["LW","LM"],"club":"la_fc","nation":"south_korea","era":"modern"},
+    {"id":"p018","name":"Martin Odegaard","rating":89,"positions":["CAM","CM"],"club":"arsenal","nation":"norway","era":"modern"},
+    {"id":"p019","name":"Federico Valverde","rating":89,"positions":["CM","RM"],"club":"real_madrid","nation":"uruguay","era":"modern"},
+    {"id":"p020","name":"Jamal Musiala","rating":88,"positions":["CAM","CM"],"club":"bayern_munich","nation":"germany","era":"modern"},
+    {"id":"p021","name":"Lionel Messi","rating":93,"positions":["RW","CAM","ST"],"club":"inter_miami","nation":"argentina","era":"legend"},
+    {"id":"p022","name":"Cristiano Ronaldo","rating":93,"positions":["ST","LW"],"club":"al_nassr","nation":"portugal","era":"legend"},
+    {"id":"p023","name":"Zinedine Zidane","rating":94,"positions":["CM","CAM"],"club":"real_madrid","nation":"france","era":"legend"},
+    {"id":"p024","name":"Ronaldo Nazario","rating":94,"positions":["ST"],"club":"real_madrid","nation":"brazil","era":"legend"},
+    {"id":"p025","name":"Ronaldinho","rating":93,"positions":["LW","CAM"],"club":"barcelona","nation":"brazil","era":"legend"},
+    {"id":"p026","name":"Thierry Henry","rating":92,"positions":["ST","LW"],"club":"arsenal","nation":"france","era":"legend"},
+    {"id":"p027","name":"Paolo Maldini","rating":94,"positions":["CB","LB"],"club":"ac_milan","nation":"italy","era":"legend"},
+    {"id":"p028","name":"Andrea Pirlo","rating":92,"positions":["CDM","CM"],"club":"juventus","nation":"italy","era":"legend"},
+    {"id":"p029","name":"Iker Casillas","rating":92,"positions":["GK"],"club":"real_madrid","nation":"spain","era":"legend"},
+    {"id":"p030","name":"Didier Drogba","rating":91,"positions":["ST"],"club":"chelsea","nation":"ivory_coast","era":"legend"}
+  ]
+}
