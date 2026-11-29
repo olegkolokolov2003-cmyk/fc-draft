@@ -141,23 +141,46 @@ function selectSlot(key,position){
  renderPlayers(position);
 }
 
+
 function renderPlayers(position){
  document.getElementById("playersTitle").textContent = "Выбери игрока · "+position;
  const list = document.getElementById("playersList");
  list.innerHTML = "";
- const available = players.filter(p=>p.positions.includes(position) && !Object.values(squad).some(s=>s.name===p.name));
+
+ const available = players.filter(p =>
+  p.positions.includes(position) &&
+  !Object.values(squad).some(s => s.name === p.name)
+ );
+
  if(!available.length){
   list.innerHTML = '<div class="empty-state">Подходящих игроков больше нет.</div>';
   return;
  }
- available.forEach(player=>{
+
+ // Перемешиваем доступных игроков
+ const shuffled = [...available].sort(() => Math.random() - 0.5);
+
+ // Показываем максимум четыре случайных игрока
+ const offered = shuffled.slice(0, 4);
+
+ offered.forEach(player=>{
   const button = document.createElement("button");
   button.className = "player";
-  button.innerHTML = `<div class="card-rating"><strong>${player.rating}</strong><span>${position}</span></div><div class="player-info"><strong>${player.name}</strong><span>${player.club}</span></div>`;
+  button.innerHTML = `
+   <div class="card-rating">
+    <strong>${player.rating}</strong>
+    <span>${position}</span>
+   </div>
+   <div class="player-info">
+    <strong>${player.name}</strong>
+    <span>Футболист</span>
+   </div>
+  `;
   button.onclick = ()=>choosePlayer(player);
   list.appendChild(button);
  });
 }
+
 
 function choosePlayer(player){
  if(!selectedSlot)return;
