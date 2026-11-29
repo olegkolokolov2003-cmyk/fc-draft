@@ -51,6 +51,198 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
 .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#252d39;border:1px solid #536071;color:white;padding:12px 18px;border-radius:10px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:10}
 .toast.show{opacity:1}
 @media(max-width:370px){.slot{width:56px}.players{grid-template-columns:1fr}}
+/* Новая компактная сетка выбора игроков */
+#playersList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 440px;
+    margin: 18px auto;
+}
+
+#playersList .player {
+    width: 100%;
+    min-width: 0;
+    min-height: 82px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    border: 1px solid #354052;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+    color: #fff;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#playersList .player:active {
+    transform: scale(.97);
+    border-color: #e4bd70;
+}
+ #playersList .card-rating {
+    width: 42px;
+    min-width: 42px;
+    height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #30291d;
+    border: 1px solid #806638;
+    border-radius: 9px;
+}
+
+#playersList .card-rating strong {
+    color: #f2ce83;
+    font-size: 19px;
+    line-height: 1;
+    font-weight: 900;
+}
+
+#playersList .card-rating span {
+    color: #c9b17e;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+#playersList .player-info strong {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#playersList .player-info span {
+    color: #aab4c4;
+    font-size: 9px;
+    letter-spacing: .5px;
+}
+ .slot.filled {
+    background: linear-gradient(145deg, #332b1c, #1d2430);
+    border: 1px solid #b89451;
+    box-shadow: 0 0 12px rgba(218, 177, 97, 0.12);
+}
+
+.slot.filled .rating {
+    color: #f2ce83;
+    font-weight: 900;
+}
+
+.slot.filled .name {
+    color: #fff;
+    font-weight: 800;
+}
+
+.slot.selected {
+    border: 2px solid #f2ce83;
+    box-shadow: 0 0 15px rgba(242, 206, 131, 0.3);
+}
+ .pitch {
+    position: relative;
+    overflow: hidden;
+}
+
+.chemistry-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.rows {
+    position: relative;
+    z-index: 2;
+}
+
+.chemistry-lines line {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: .9;
+}
+
+.chemistry-lines .red {
+    stroke: #ff5263;
+}
+
+.chemistry-lines .yellow {
+    stroke: #ffd166;
+}
+
+.chemistry-lines .green {
+    stroke: #45e69a;
+}
+ .chemistry-lines line {
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: .95;
+    filter: drop-shadow(0 0 3px currentColor);
+    transition: opacity .25s ease;
+}
+
+.chemistry-lines .green {
+    stroke: #45e69a;
+    color: #45e69a;
+}
+
+.chemistry-lines .yellow {
+    stroke: #ffd166;
+    color: #ffd166;
+}
+
+.chemistry-lines .red {
+    stroke: #ff5263;
+    color: #ff5263;
+}
+ .chemistry-panel {
+    width: 100%;
+    max-width: 440px;
+    margin: 14px auto 20px;
+    padding: 14px 16px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+    border: 1px solid #55472f;
+    border-radius: 13px;
+}
+
+.chemistry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.chemistry-header span {
+    color: #b8c0ce;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.chemistry-header strong {
+    color: #f2ce83;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.chemistry-progress {
+    width: 100%;
+    height: 7px;
+    overflow: hidden;
+    background: #0c121c;
+    border-radius: 10px;
+}
+
+.chemistry-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff5263, #ffd166, #45e69a);
+    border-radius: 10px;
+    transition: width .4s ease;
+}
 </style>
 </head>
 <body>
@@ -69,10 +261,25 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
 <span>ЗАПОЛНЕНИЕ СОСТАВА</span>
 <strong id="progressText">0 / 11</strong>
 </div>
+ <div class="chemistry-panel">
+    <div class="chemistry-header">
+        <span>СЫГРАННОСТЬ КОМАНДЫ</span>
+        <strong id="chemistryScore">0 / 100</strong>
+    </div>
+
+    <div class="chemistry-progress">
+        <div class="chemistry-progress-fill" id="chemistryScoreFill"></div>
+    </div>
+</div>
 
 <section class="pitch">
 <div class="center-circle"></div>
+
+<svg class="chemistry-lines" id="chemistryLines"></svg>
+
 <div class="rows" id="pitchRows"></div>
+<div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
+</section>
 <div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
 </section>
 
@@ -110,30 +317,247 @@ function getAllSlots(){
  return getPositions().flat();
 }
 
+
+function updateChemistryScore() {
+    const team = Object.values(squad);
+
+    let points = 0;
+
+    for (let i = 0; i < team.length; i++) {
+        for (let j = i + 1; j < team.length; j++) {
+            const a = team[i];
+            const b = team[j];
+
+            const sameClub = a.club === b.club;
+            const sameNation = a.nation === b.nation;
+
+            if (sameClub && sameNation) {
+                points += 2;
+            } else if (sameClub || sameNation) {
+                points += 1;
+            }
+        }
+    }
+
+    // Максимум: 55 пар игроков × 2 балла = 110
+    const score = Math.round(points / 110 * 100);
+
+    document.getElementById("chemistryScore").textContent =
+        score + " / 100";
+
+    document.getElementById("chemistryScoreFill").style.width =
+        score + "%";
+}
 function renderPitch(){
  const rows = document.getElementById("pitchRows");
+ const pitch = document.querySelector(".pitch");
+ const svg = document.getElementById("chemistryLines");
+
  rows.innerHTML = "";
- getPositions().forEach((line,index)=>{
+ svg.innerHTML = "";
+
+ const formationRows = getPositions();
+
+ formationRows.forEach((line,index)=>{
   const row = document.createElement("div");
   row.className = "line";
-  line.forEach((position, positionIndex)=>{
-   const key = position + "_" + index + "_" + positionIndex;
+
+  line.forEach((position,positionIndex)=>{
+   const key = position+"_"+index+"_"+positionIndex;
    const player = squad[key];
+
    const button = document.createElement("button");
-   button.className = "slot" + (selectedSlot===key?" selected":"");
+   button.className = "slot"+
+    (selectedSlot===key ? " selected" : "")+
+    (player ? " filled" : "");
+
+   button.dataset.slotKey = key;
+
    button.innerHTML = player
-    ? `<span class="pos">${position}</span><span class="rating">${player.rating}</span><span class="name">${player.name}</span>`
-    : `<span class="pos">${position}</span><span class="empty">+</span>`;
+    ? `<span class="pos">${position}</span>
+       <span class="rating">${player.rating}</span>
+       <span class="name">${player.name}</span>`
+    : `<span class="pos">${position}</span>
+       <span class="empty">+</span>`;
+
    button.onclick = ()=>selectSlot(key,position);
    row.appendChild(button);
   });
+
   rows.appendChild(row);
  });
+
+ function getChemistryColor(a,b){
+  const sameClub = a.club && a.club === b.club;
+  const sameNation = a.nation && a.nation === b.nation;
+
+  if(sameClub && sameNation) return "green";
+  if(sameClub || sameNation) return "yellow";
+  return "red";
+ }
+
+ function drawLink(keyA,keyB){
+  const a = squad[keyA];
+  const b = squad[keyB];
+
+  if(!a || !b) return;
+
+  const buttonA = rows.querySelector(
+   `[data-slot-key="${keyA}"]`
+  );
+
+  const buttonB = rows.querySelector(
+   `[data-slot-key="${keyB}"]`
+  );
+
+  if(!buttonA || !buttonB) return;
+
+  const pitchRect = pitch.getBoundingClientRect();
+  const rectA = buttonA.getBoundingClientRect();
+  const rectB = buttonB.getBoundingClientRect();
+
+  const link = document.createElementNS(
+   "http://www.w3.org/2000/svg","line"
+  );
+
+  link.setAttribute("x1",
+   rectA.left + rectA.width/2 - pitchRect.left
+  );
+  link.setAttribute("y1",
+   rectA.top + rectA.height/2 - pitchRect.top
+  );
+  link.setAttribute("x2",
+   rectB.left + rectB.width/2 - pitchRect.left
+  );
+  link.setAttribute("y2",
+   rectB.top + rectB.height/2 - pitchRect.top
+  );
+
+  link.setAttribute(
+   "class",
+   getChemistryColor(a,b)
+  );
+
+  svg.appendChild(link);
+ }
+
+ requestAnimationFrame(()=>{
+  const pitchRect = pitch.getBoundingClientRect();
+
+  svg.setAttribute(
+   "viewBox",
+   `0 0 ${pitchRect.width} ${pitchRect.height}`
+  );
+
+  // Связи между соседями в одной линии
+  formationRows.forEach((line,rowIndex)=>{
+   for(let i=0;i<line.length-1;i++){
+    const a = line[i]+"_"+rowIndex+"_"+i;
+    const b = line[i+1]+"_"+rowIndex+"_"+(i+1);
+    drawLink(a,b);
+   }
+  });
+
+  // Связи между соседними линиями поля
+  for(let r=0;r<formationRows.length-1;r++){
+   const current = formationRows[r];
+   const next = formationRows[r+1];
+
+   const pairs = new Set();
+
+   current.forEach((position,i)=>{
+    const keyA = position+"_"+r+"_"+i;
+    const buttonA = rows.querySelector(
+     `[data-slot-key="${keyA}"]`
+    );
+
+    if(!buttonA) return;
+
+    const xA = buttonA.getBoundingClientRect().left +
+     buttonA.offsetWidth/2;
+
+    let nearest = null;
+    let distance = Infinity;
+
+    next.forEach((nextPosition,j)=>{
+     const keyB = nextPosition+"_"+(r+1)+"_"+j;
+     const buttonB = rows.querySelector(
+      `[data-slot-key="${keyB}"]`
+     );
+
+     if(!buttonB) return;
+
+     const xB = buttonB.getBoundingClientRect().left +
+      buttonB.offsetWidth/2;
+
+     const d = Math.abs(xA-xB);
+
+     if(d<distance){
+      distance=d;
+      nearest=keyB;
+     }
+    });
+
+    if(nearest) pairs.add(keyA+"|"+nearest);
+   });
+
+   next.forEach((position,j)=>{
+    const keyB = position+"_"+(r+1)+"_"+j;
+    const buttonB = rows.querySelector(
+     `[data-slot-key="${keyB}"]`
+    );
+
+    if(!buttonB) return;
+
+    const xB = buttonB.getBoundingClientRect().left +
+     buttonB.offsetWidth/2;
+
+    let nearest = null;
+    let distance = Infinity;
+
+    current.forEach((currentPosition,i)=>{
+     const keyA = currentPosition+"_"+r+"_"+i;
+     const buttonA = rows.querySelector(
+      `[data-slot-key="${keyA}"]`
+     );
+
+     if(!buttonA) return;
+
+     const xA = buttonA.getBoundingClientRect().left +
+      buttonA.offsetWidth/2;
+
+     const d = Math.abs(xA-xB);
+
+     if(d<distance){
+      distance=d;
+      nearest=keyA;
+     }
+    });
+
+    if(nearest) pairs.add(nearest+"|"+keyB);
+   });
+
+   pairs.forEach(pair=>{
+    const [a,b] = pair.split("|");
+    drawLink(a,b);
+   });
+  }
+ });
+
  const count = Object.keys(squad).length;
- document.getElementById("progressText").textContent = count+" / 11";
- document.getElementById("progressFill").style.width = (count/11*100)+"%";
- document.getElementById("confirmButton").disabled = count!==11;
+
+ document.getElementById("progressText").textContent =
+  count+" / 11";
+
+ document.getElementById("progressFill").style.width =
+  (count/11*100)+"%";
+
+ document.getElementById("confirmButton").disabled =
+  count !== 11;
+ updateChemistryScore();
 }
+
+
 
 function selectSlot(key,position){
  selectedSlot = key;
@@ -182,25 +606,84 @@ function renderPlayers(position){
 }
 
 
+
 function choosePlayer(player){
- if(!selectedSlot)return;
+ if(!selectedSlot) return;
+
+ // Защита от повторного выбора футболиста
+ const alreadySelected = Object.values(squad).some(
+  s => s.id === player.id
+ );
+
+ if(alreadySelected) return;
+
+ // Запоминаем игрока в выбранной позиции
  squad[selectedSlot] = player;
- const position = selectedSlot.split("_")[0];
+
+ // Освобождаем слот выбора
  selectedSlot = null;
+
+ // Обновляем футбольное поле
  renderPitch();
+
+ // Показываем подтверждение
  document.getElementById("playersTitle").textContent = "Игрок выбран";
- document.getElementById("playersList").innerHTML = '<div class="empty-state">Отлично! Выбери следующую позицию на поле.</div>';
+
+ document.getElementById("playersList").innerHTML =
+  '<div class="empty-state">✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.</div>';
+}
 }
 
 function goBack(){
  window.location.href = "/draft";
 }
 
+
 function finishSquad(){
- if(Object.keys(squad).length!==11)return;
- sessionStorage.setItem("fcDraftSquad",JSON.stringify(squad));
- showToast("Состав собран! Следующий этап — сыгранность.");
+    if(Object.keys(squad).length !== 11) return;
+
+    const team = Object.values(squad);
+    const chemistry = [];
+
+    for(let i = 0; i < team.length; i++){
+        for(let j = i + 1; j < team.length; j++){
+            const a = team[i];
+            const b = team[j];
+
+            const sameClub = a.club === b.club;
+            const sameNation = a.nation === b.nation;
+
+            let color = "red";
+
+            if(sameClub && sameNation){
+                color = "green";
+            } else if(sameClub || sameNation){
+                color = "yellow";
+            }
+
+            chemistry.push({
+                playerA: a.id,
+                playerB: b.id,
+                color: color
+            });
+        }
+    }
+
+    const points = chemistry.reduce((total, link) => {
+        if(link.color === "green") return total + 2;
+        if(link.color === "yellow") return total + 1;
+        return total;
+    }, 0);
+
+    const chemistryScore = Math.round(points / 110 * 100);
+
+    sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
+    sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
+    sessionStorage.setItem("fcDraftChemistryScore", chemistryScore);
+
+    showToast("Состав собран! Сыгранность: " + chemistryScore + " / 100");
 }
+
 
 function showToast(message){
  const toast=document.getElementById("toast");
