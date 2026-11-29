@@ -639,7 +639,7 @@ function goBack(){
 }
 
 
-function finishSquad(){
+async function finishSquad(){
     if(Object.keys(squad).length !== 11) return;
 
     const team = Object.values(squad);
@@ -655,11 +655,8 @@ function finishSquad(){
 
             let color = "red";
 
-            if(sameClub && sameNation){
-                color = "green";
-            } else if(sameClub || sameNation){
-                color = "yellow";
-            }
+            if(sameClub && sameNation) color = "green";
+            else if(sameClub || sameNation) color = "yellow";
 
             chemistry.push({
                 playerA: a.id,
@@ -677,11 +674,35 @@ function finishSquad(){
 
     const chemistryScore = Math.round(points / 110 * 100);
 
-    sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
-    sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
-    sessionStorage.setItem("fcDraftChemistryScore", chemistryScore);
+    try {
+        const response = await fetch("/api/draft/save-squad", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                draftId: sessionStorage.getItem("fcDraftId"),
+                squad: squad,
+                chemistryScore: chemistryScore
+            })
+        });
 
-    window.location.href = "/team";
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.error || "Ошибка сохранения состава");
+        }
+
+        sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
+        sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
+        sessionStorage.setItem("fcDraftChemistryScore", chemistryScore);
+
+        window.location.href = "/team";
+
+    } catch(error) {
+        alert("Не удалось сохранить состав. Попробуй ещё раз.");
+        console.error(error);
+    }
 }
 
 
