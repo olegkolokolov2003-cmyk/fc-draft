@@ -93,10 +93,88 @@ h1 {
     letter-spacing: 1.5px;
 }
 
-.squad {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+.pitch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    min-height: 540px;
+    padding: 20px 10px;
+    margin-top: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            #17613f 0px,
+            #17613f 65px,
+            #1b7048 65px,
+            #1b7048 130px
+        );
+}
+
+.pitch::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px solid rgba(255,255,255,0.3);
+}
+
+.pitch-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 4px;
+}
+
+.pitch-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 74px;
+    min-width: 0;
+    text-align: center;
+}
+
+.pitch-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 66px;
+    border: 1px solid #e5c47e;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #3b3425, #171d28);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+
+.pitch-rating {
+    color: #f2ce83;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.pitch-position {
+    margin-top: 3px;
+    color: #d8dce4;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.pitch-name {
+    width: 100%;
+    margin-top: 5px;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 3px #000;
 }
 
 .player-card {
@@ -182,6 +260,83 @@ h1 {
     font-weight: 800;
     cursor: pointer;
 }
+    .bench-section {
+    margin-top: 22px;
+    padding: 16px;
+    border: 1px solid #55472f;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+}
+
+.bench-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.bench-title {
+    color: #f2ce83;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.bench-counter {
+    color: #f2ce83;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.bench-players {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.bench-card {
+    min-width: 0;
+    padding: 10px 4px;
+    text-align: center;
+    border: 1px solid #354052;
+    border-radius: 10px;
+    background: #182333;
+}
+
+.bench-rating {
+    color: #f2ce83;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.bench-position {
+    margin-top: 3px;
+    color: #91a2b8;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.bench-name {
+    margin-top: 6px;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.bench-empty {
+    grid-column: 1 / -1;
+    padding: 15px 5px;
+    color: #8d99aa;
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 360px) {
+    .bench-players {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 </style>
 </head>
 
@@ -201,10 +356,29 @@ h1 {
             <div class="score-fill" id="scoreFill"></div>
         </div>
     </section>
+    <section class="score-card">
+    <div class="score-label">ОБЩИЙ РЕЙТИНГ КОМАНДЫ</div>
+    <div class="score-value" id="teamRating">0</div>
+    <div class="subtitle">Средний рейтинг основных 11 игроков</div>
+</section>
 
-    <div class="section-title">ТВОИ 11 ФУТБОЛИСТОВ</div>
+    <div class="section-title">ОСНОВНОЙ СОСТАВ</div>
 
-    <section class="squad" id="squad"></section>
+<section class="pitch" id="pitch"></section>
+    <section class="bench-section">
+
+    <div class="bench-header">
+        <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
+        <div class="bench-counter" id="benchCounter">0 / 7</div>
+    </div>
+
+    <div class="bench-players" id="benchPlayers">
+        <div class="bench-empty">
+            Здесь появятся твои запасные игроки
+        </div>
+    </div>
+
+</section>
 
     <button class="match-button" onclick="startMatch()">
         ⚽ ПЕРЕЙТИ К МАТЧУ
@@ -219,6 +393,9 @@ h1 {
 const squad = JSON.parse(
     sessionStorage.getItem("fcDraftSquad") || "{}"
 );
+    const benchPlayers = JSON.parse(
+    sessionStorage.getItem("fcDraftBench") || "[]"
+);
 
 const score = Number(
     sessionStorage.getItem("fcDraftChemistryScore") || 0
@@ -229,38 +406,116 @@ document.getElementById("score").textContent =
 
 document.getElementById("scoreFill").style.width =
     score + "%";
+    const teamRating = playersRating();
 
-const squadElement = document.getElementById("squad");
+function playersRating() {
+    const mainPlayers = Object.values(squad);
 
-const players = Object.entries(squad).sort((a, b) => {
-    return a[0].localeCompare(b[0]);
-});
+    if (mainPlayers.length === 0) return 0;
 
-if (players.length === 0) {
-    squadElement.innerHTML =
-        '<div class="empty">Состав пока не найден. Вернись к сборке команды.</div>';
-} else {
-    players.forEach(([slot, player]) => {
-        const position = slot.split("_")[0];
+    const total = mainPlayers.reduce(
+        (sum, player) => sum + Number(player.rating || 0),
+        0
+    );
 
-        const card = document.createElement("div");
-        card.className = "player-card";
-
-        card.innerHTML = `
-            <div class="rating">
-                ${player.rating}
-                <span>${position}</span>
-            </div>
-            <div class="player-info">
-                <strong>${player.name}</strong>
-                <span>Футболист</span>
-            </div>
-        `;
-
-        squadElement.appendChild(card);
-    });
+    return (total / mainPlayers.length).toFixed(1);
 }
 
+document.getElementById("teamRating").textContent = teamRating;
+
+const pitchElement = document.getElementById("pitch");
+
+const players = Object.entries(squad);
+
+if (players.length === 0) {
+    pitchElement.innerHTML =
+        '<div class="empty">Состав пока не найден. Вернись к сборке команды.</div>';
+} else {
+
+    const rows = {};
+
+    players.forEach(([slot, player]) => {
+        const parts = slot.split("_");
+        const row = parts[1];
+
+        if (!rows[row]) {
+            rows[row] = [];
+        }
+
+        rows[row].push({
+            slot: slot,
+            player: player,
+            order: Number(parts[2])
+        });
+    });
+
+    Object.keys(rows)
+        .sort((a, b) => Number(a) - Number(b))
+        .forEach(row => {
+
+            const rowElement = document.createElement("div");
+            rowElement.className = "pitch-row";
+
+            rows[row]
+                .sort((a, b) => a.order - b.order)
+                .forEach(item => {
+
+                    const position = item.slot.split("_")[0];
+
+                    const playerElement = document.createElement("div");
+                    playerElement.className = "pitch-player";
+
+                    playerElement.innerHTML = `
+                        <div class="pitch-card">
+                            <div class="pitch-rating">
+                                ${item.player.rating}
+                            </div>
+                            <div class="pitch-position">
+                                ${position}
+                            </div>
+                        </div>
+
+                        <div class="pitch-name">
+                            ${item.player.name}
+                        </div>
+                    `;
+
+                    rowElement.appendChild(playerElement);
+                });
+
+            pitchElement.appendChild(rowElement);
+        });
+}
+const benchElement = document.getElementById("benchPlayers");
+const benchCounter = document.getElementById("benchCounter");
+
+const benchRoles = [
+    "ВР",
+    "ЗЩ",
+    "ЗЩ",
+    "ПЗ",
+    "ПЗ",
+    "НАП",
+    "НАП"
+];
+
+benchCounter.textContent = benchPlayers.length + " / 7";
+
+if (benchPlayers.length === 0) {
+    benchElement.innerHTML = `
+        <div class="bench-empty">
+            Запасные игроки не найдены
+        </div>
+    `;
+} else {
+    benchElement.innerHTML = benchPlayers.map((player, index) => `
+        <div class="bench-card">
+            <div class="bench-rating">${player.rating}</div>
+            <div class="bench-position">${benchRoles[index] || ""}</div>
+            <div class="bench-name">${player.name}</div>
+        </div>
+    `).join("");
+}
 function startMatch() {
     window.location.href = "/match";
 }
