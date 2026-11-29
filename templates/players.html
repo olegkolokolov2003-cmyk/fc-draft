@@ -681,7 +681,7 @@ function finishSquad(){
     sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
     sessionStorage.setItem("fcDraftChemistryScore", chemistryScore);
 
-    showToast("Состав собран! Сыгранность: " + chemistryScore + " / 100");
+    window.location.href = "/team";
 }
 
 
