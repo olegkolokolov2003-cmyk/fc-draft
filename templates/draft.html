@@ -110,7 +110,7 @@ function goHome(){
 
 function continueDraft(){
     sessionStorage.setItem("fcDraftFormation", selectedFormation);
-    alert("Выбрана схема " + selectedFormation + ". Следующий этап — выбор футболистов!");
+    window.location.href = "/players";
 }
 </script>
 </body>
