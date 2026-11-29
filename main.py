@@ -36,7 +36,69 @@ from flask import (
 logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.getenv("BOT_TOKEN")
+CLUB_LEAGUES = {
+    "real_madrid": "laliga",
+    "barcelona": "laliga",
+    "atletico_madrid": "laliga",
+    "athletic_bilbao": "laliga",
+    "real_betis": "laliga",
+    "villarreal": "laliga",
+    "real_sociedad": "laliga",
+    "celta_vigo": "laliga",
 
+    "manchester_city": "premier",
+    "liverpool": "premier",
+    "arsenal": "premier",
+    "chelsea": "premier",
+    "manchester_united": "premier",
+    "newcastle": "premier",
+    "tottenham": "premier",
+    "fulham": "premier",
+    "everton": "premier",
+    "wolves": "premier",
+    "west_ham": "premier",
+    "brighton": "premier",
+
+    "napoli": "seriea",
+    "ac_milan": "seriea",
+    "juventus": "seriea",
+    "inter_milan": "seriea",
+    "fiorentina": "seriea",
+    "como": "seriea",
+    "roma": "seriea",
+    "bologna": "seriea",
+
+    "bayern_munich": "bundesliga",
+    "borussia_dortmund": "bundesliga",
+    "bayer_leverkusen": "bundesliga",
+    "wolfsburg": "bundesliga",
+    "hoffenheim": "bundesliga",
+    "rb_leipzig": "bundesliga",
+
+    "psg": "ligue1",
+    "monaco": "ligue1",
+    "marseille": "ligue1",
+    "lyon": "ligue1",
+
+    "al_hilal": "saudi",
+    "al_ahli": "saudi",
+
+    "la_fc": "mls",
+    "los_angeles_fc": "mls",
+    "inter_miami": "mls",
+
+    "galatasaray": "turkey",
+    "fenerbahce": "turkey",
+
+    "atletico_nacional": "colombia",
+    "boca_juniors": "argentina",
+    "newells_old_boys": "argentina",
+    "flamengo": "brazil",
+    "corinthians": "brazil",
+    "benfica": "portugal",
+    "psv": "eredivisie",
+    "dynamo_moscow": "russia"
+}
 web_app = Flask(__name__)
 web_app.config.update(
     SECRET_KEY=os.getenv("FLASK_SECRET_KEY"),
