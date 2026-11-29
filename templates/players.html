@@ -895,8 +895,12 @@ async function finishSquad() {
         }
 
         sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
-        sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
-        sessionStorage.setItem("fcDraftChemistryScore", chemistryScore);
+sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
+sessionStorage.setItem(
+    "fcDraftChemistryScore",
+    data.chemistryScore
+);
+);
 
         window.location.href = "/team";
 
