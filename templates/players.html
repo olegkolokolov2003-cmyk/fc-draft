@@ -97,65 +97,7 @@ const formations = {
  "3-5-2": [["ST","ST"],["LM","CM","CAM","CM","RM"],["CB","CB","CB"],["GK"]]
 };
 
-const players = [
- {name:"Alisson",club:"Liverpool",pos:["GK"],rating:89},
- {name:"Courtois",club:"Real Madrid",pos:["GK"],rating:90},
- {name:"Ederson",club:"Man City",pos:["GK"],rating:88},
- {name:"Van Dijk",club:"Liverpool",pos:["CB"],rating:89},
- {name:"Rúben Dias",club:"Man City",pos:["CB"],rating:88},
- {name:"Saliba",club:"Arsenal",pos:["CB"],rating:87},
- {name:"Theo Hernández",club:"AC Milan",pos:["LB"],rating:87},
- {name:"Hakimi",club:"PSG",pos:["RB"],rating:88},
- {name:"Bellingham",club:"Real Madrid",pos:["CM","CAM"],rating:90},
- {name:"De Bruyne",club:"Man City",pos:["CM","CAM"],rating:91},
- {name:"Rodri",club:"Man City",pos:["CDM","CM"],rating:91},
- {name:"Valverde",club:"Real Madrid",pos:["CM","RM"],rating:89},
- {name:"Vinícius Jr.",club:"Real Madrid",pos:["LW"],rating:91},
- {name:"Mbappé",club:"Real Madrid",pos:["ST","LW"],rating:92},
- {name:"Salah",club:"Liverpool",pos:["RW"],rating:90},
- {name:"Haaland",club:"Man City",pos:["ST"],rating:91},
- {name:"Kane",club:"Bayern",pos:["ST"],rating:90},
- {name:"Son",club:"Tottenham",pos:["LW","LM"],rating:87},
- {name:"Saka",club:"Arsenal",pos:["RW","RM"],rating:88},
- {name:"Foden",club:"Man City",pos:["CAM","RW","CM"],rating:88},
- {name:"Ødegaard",club:"Arsenal",pos:["CAM","CM"],rating:89},
- {name:"Musiala",club:"Bayern",pos:["CAM","CM"],rating:88},
- {name:"Davies",club:"Bayern",pos:["LB","LM"],rating:84},
- {name:"Alexander-Arnold",club:"Liverpool",pos:["RB","RM"],rating:87},
-
-// Вратари
-{name:"Kelleher",club:"Liverpool",pos:["GK"],rating:78},
-{name:"Areola",club:"West Ham",pos:["GK"],rating:79},
-{name:"Pickford",club:"Everton",pos:["GK"],rating:83},
-
-// Защитники
-{name:"Maguire",club:"Man United",pos:["CB"],rating:78},
-{name:"Lindelöf",club:"Man United",pos:["CB"],rating:76},
-{name:"Disasi",club:"Chelsea",pos:["CB"],rating:77},
-{name:"Guehi",club:"Crystal Palace",pos:["CB"],rating:81},
-{name:"Reguilón",club:"Tottenham",pos:["LB"],rating:75},
-{name:"Digne",club:"Aston Villa",pos:["LB"],rating:80},
-{name:"Wan-Bissaka",club:"West Ham",pos:["RB"],rating:78},
-
-// Полузащитники
-{name:"McTominay",club:"Napoli",pos:["CM","CDM"],rating:79},
-{name:"Kovacic",club:"Man City",pos:["CM","CDM"],rating:82},
-{name:"Loftus-Cheek",club:"AC Milan",pos:["CM"],rating:78},
-{name:"Mount",club:"Man United",pos:["CM","CAM"],rating:80},
-{name:"Eriksen",club:"Man United",pos:["CM","CAM"],rating:79},
-{name:"Gallagher",club:"Atletico Madrid",pos:["CM","CDM"],rating:82},
-{name:"Maddison",club:"Tottenham",pos:["CAM","CM"],rating:85},
-{name:"Lingard",club:"FC Seoul",pos:["CAM","LM"],rating:70},
-
-// Нападающие
-{name:"Richarlison",club:"Tottenham",pos:["ST","LW"],rating:79},
-{name:"Maupay",club:"Marseille",pos:["ST"],rating:74},
-{name:"Werner",club:"Tottenham",pos:["ST","LW"],rating:77},
-{name:"Garnacho",club:"Man United",pos:["LW","RW"],rating:82},
-{name:"Antony",club:"Man United",pos:["RW"],rating:75},
-{name:"Danjuma",club:"Girona",pos:["LW","ST"],rating:77},
-{name:"Trossard",club:"Arsenal",pos:["LW","CAM"],rating:83}
-];
+const players = {{ players | tojson }};
 
 let selectedSlot = null;
 let squad = {};
