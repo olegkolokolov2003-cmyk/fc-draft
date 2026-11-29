@@ -145,7 +145,7 @@ function renderPlayers(position){
  document.getElementById("playersTitle").textContent = "Выбери игрока · "+position;
  const list = document.getElementById("playersList");
  list.innerHTML = "";
- const available = players.filter(p=>p.pos.includes(position) && !Object.values(squad).some(s=>s.name===p.name));
+ const available = players.filter(p=>p.positions.includes(position) && !Object.values(squad).some(s=>s.name===p.name));
  if(!available.length){
   list.innerHTML = '<div class="empty-state">Подходящих игроков больше нет.</div>';
   return;
