@@ -563,7 +563,55 @@ function selectSlot(key,position){
  renderPlayers(position);
 }
 
+function getNationFlag(nation) {
+    const flags = {
+        france: "🇫🇷",
+        brazil: "🇧🇷",
+        england: "🏴",
+        norway: "🇳🇴",
+        egypt: "🇪🇬",
+        belgium: "🇧🇪",
+        spain: "🇪🇸",
+        netherlands: "🇳🇱",
+        morocco: "🇲🇦",
+        south_korea: "🇰🇷",
+        uruguay: "🇺🇾",
+        germany: "🇩🇪",
+        argentina: "🇦🇷",
+        portugal: "🇵🇹",
+        italy: "🇮🇹",
+        ivory_coast: "🇨🇮",
+        switzerland: "🇨🇭",
+        slovenia: "🇸🇮",
+        scotland: "🏴",
+        croatia: "🇭🇷",
+        algeria: "🇩🇿",
+        georgia: "🇬🇪",
+        colombia: "🇨🇴",
+        poland: "🇵🇱",
+        serbia: "🇷🇸",
+        nigeria: "🇳🇬",
+        cameroon: "🇨🇲",
+        costa_rica: "🇨🇷",
+        ecuador: "🇪🇨",
+        burkina_faso: "🇧🇫",
+        ukraine: "🇺🇦",
+        ghana: "🇬🇭",
+        denmark: "🇩🇰",
+        bosnia: "🇧🇦",
+        zambia: "🇿🇲",
+        jamaica: "🇯🇲",
+        usa: "🇺🇸",
+        japan: "🇯🇵",
+        turkey: "🇹🇷",
+        ireland: "🇮🇪",
+        canada: "🇨🇦",
+        guinea: "🇬🇳",
+        russia: "🇷🇺"
+    };
 
+    return flags[nation] || "🌍";
+}
 function renderPlayers(position){
  document.getElementById("playersTitle").textContent = "Выбери игрока · "+position;
  const list = document.getElementById("playersList");
@@ -595,7 +643,7 @@ function renderPlayers(position){
    </div>
    <div class="player-info">
     <strong>${player.name}</strong>
-    <span>Футболист</span>
+    <span>${getNationFlag(player.nation)} Сборная</span>
    </div>
   `;
   button.onclick = ()=>choosePlayer(player);
