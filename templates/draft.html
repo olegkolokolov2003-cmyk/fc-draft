@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>FC DRAFT — Создание команды</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:20px 16px 35px;background:#090b10;color:#f5f6f8;font-family:Manrope,sans-serif}
+.app{max-width:500px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.back{border:1px solid #29313d;background:#151b24;color:white;border-radius:10px;padding:10px 15px;font-weight:700}
+.step{font-size:10px;color:#e7bd68;font-weight:800;letter-spacing:1.5px}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1;margin:0 0 9px;text-transform:uppercase}
+.subtitle{font-size:12px;color:#929bad;line-height:1.6;margin:0 0 25px}
+.section{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:800;margin:25px 0 13px;text-transform:uppercase}
+.formations{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.formation{padding:14px;background:#141b25;border:1px solid #293342;border-radius:13px;color:white;text-align:left;cursor:pointer;transition:.15s}
+.formation.selected{border-color:#e7bd68;background:#24251f;box-shadow:0 0 0 1px #e7bd68}
+.formation strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:23px;color:#f2d18a}
+.formation span{font-size:10px;color:#929bad}
+.mini-pitch{height:94px;margin-top:12px;border:1px solid #3e6650;border-radius:7px;background:linear-gradient(90deg,transparent 49.5%,#ffffff22 50%,transparent 50.5%),linear-gradient(#173c2b,#102d20);position:relative;overflow:hidden}
+.mini-pitch:before{content:"";position:absolute;left:25%;right:25%;top:0;bottom:0;border:1px solid #ffffff35}
+.mini-pitch:after{content:"";position:absolute;width:32px;height:32px;border:1px solid #ffffff35;border-radius:50%;left:calc(50% - 16px);top:30px}
+.preview{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding-top:10px}
+.dot{width:7px;height:7px;background:#e7bd68;border-radius:50%;box-shadow:0 0 7px #e7bd68}
+.info{padding:15px;background:#151c27;border:1px solid #293342;border-radius:12px;color:#9da7b5;font-size:11px;line-height:1.6;margin-top:20px}
+.info strong{color:#e7bd68}
+.continue{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(100deg,#d9ad57,#f2d18a);color:#17150f;font-weight:900;letter-spacing:1px;font-size:12px}
+.continue:active{transform:scale(.98)}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header class="top">
+<button class="back" onclick="goHome()">← Назад</button>
+<div class="step">ЭТАП 01 / 05</div>
+</header>
+
+<div class="step">FC DRAFT · TEAM BUILDER</div>
+<h1>Выбери свою<br>схему игры</h1>
+<p class="subtitle">Тактическая расстановка определит позиции твоих футболистов на поле.</p>
+
+<div class="section">Тактическая схема</div>
+
+<section class="formations">
+
+<button class="formation selected" data-formation="4-3-3" onclick="selectFormation(this)">
+<strong>4-3-3</strong>
+<span>Атакующий футбол</span>
+<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+</button>
+
+<button class="formation" data-formation="4-4-2" onclick="selectFormation(this)">
+<strong>4-4-2</strong>
+<span>Сбалансированная игра</span>
+<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i></div></div>
+</button>
+
+<button class="formation" data-formation="4-2-3-1" onclick="selectFormation(this)">
+<strong>4-2-3-1</strong>
+<span>Контроль центра</span>
+<div class="mini-pitch"><div class="preview"><i class="dot"></i></div></div>
+</button>
+
+<button class="formation" data-formation="3-5-2" onclick="selectFormation(this)">
+<strong>3-5-2</strong>
+<span>Доминирование в центре</span>
+<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i></div></div>
+</button>
+
+</section>
+
+<div class="info">
+<strong>Тактический совет</strong><br>
+Выбирай схему под свой стиль игры. В дальнейшем расстановка будет влиять на позиции игроков, сыгранность и общую силу команды.
+</div>
+
+<button class="continue" onclick="continueDraft()">ПОДТВЕРДИТЬ СХЕМУ →</button>
+
+</main>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+let selectedFormation = "4-3-3";
+
+function selectFormation(button){
+    document.querySelectorAll(".formation").forEach(item => {
+        item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+    selectedFormation = button.dataset.formation;
+}
+
+function goHome(){
+    window.location.href = "/";
+}
+
+function continueDraft(){
+    sessionStorage.setItem("fcDraftFormation", selectedFormation);
+    alert("Выбрана схема " + selectedFormation + ". Следующий этап — выбор футболистов!");
+}
+</script>
+</body>
+</html>
