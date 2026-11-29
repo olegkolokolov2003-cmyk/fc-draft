@@ -1733,14 +1733,9 @@ async function finishSquad() {
         window.location.href = "/team";
 
     } catch (error) {
-
-        alert(
-            "Не удалось сохранить состав. Попробуй ещё раз."
-        );
-
-        console.error(error);
-
-    }
+    alert("Ошибка сохранения: " + error.message);
+    console.error("FC DRAFT SAVE ERROR:", error);
+}
 
 }
 
