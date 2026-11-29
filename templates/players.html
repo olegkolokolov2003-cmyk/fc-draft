@@ -327,28 +327,108 @@ function getAllSlots(){
 
 
 function updateChemistryScore() {
-    const team = Object.values(squad);
+    const formationRows = getPositions();
+    const selected = squad;
 
-    let points = 0;
+    const neighbors = new Map();
 
-    for (let i = 0; i < team.length; i++) {
-        for (let j = i + 1; j < team.length; j++) {
-            const a = team[i];
-            const b = team[j];
+    function addNeighbor(a, b) {
+        if (!neighbors.has(a)) neighbors.set(a, new Set());
+        if (!neighbors.has(b)) neighbors.set(b, new Set());
 
-            const sameClub = a.club === b.club;
-            const sameNation = a.nation === b.nation;
-
-            if (sameClub && sameNation) {
-                points += 2;
-            } else if (sameClub || sameNation) {
-                points += 1;
-            }
-        }
+        neighbors.get(a).add(b);
+        neighbors.get(b).add(a);
     }
 
-    // Максимум: 55 пар игроков × 2 балла = 110
-    const score = Math.round(points / 110 * 100);
+    // Создаём ключи и координаты позиций
+    const rows = formationRows.map((line, rowIndex) => {
+        return line.map((position, positionIndex) => ({
+            key: position + "_" + rowIndex + "_" + positionIndex,
+            x: positionIndex - (line.length - 1) / 2
+        }));
+    });
+
+    // Связи внутри каждой линии
+    rows.forEach(line => {
+        for (let i = 0; i < line.length - 1; i++) {
+            addNeighbor(line[i].key, line[i + 1].key);
+        }
+    });
+
+    // Связи между соседними линиями
+    for (let r = 0; r < rows.length - 1; r++) {
+        const current = rows[r];
+        const next = rows[r + 1];
+
+        current.forEach(a => {
+            let nearest = null;
+            let minDistance = Infinity;
+
+            next.forEach(b => {
+                const distance = Math.abs(a.x - b.x);
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = b;
+                }
+            });
+
+            if (nearest) addNeighbor(a.key, nearest.key);
+        });
+
+        next.forEach(b => {
+            let nearest = null;
+            let minDistance = Infinity;
+
+            current.forEach(a => {
+                const distance = Math.abs(a.x - b.x);
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = a;
+                }
+            });
+
+            if (nearest) addNeighbor(nearest.key, b.key);
+        });
+    }
+
+    let totalBestPoints = 0;
+    const team = Object.entries(selected);
+
+    team.forEach(([slot, player]) => {
+        let bestPoints = 0;
+
+        const adjacentSlots = neighbors.get(slot) || new Set();
+
+        adjacentSlots.forEach(neighborSlot => {
+            const neighbor = selected[neighborSlot];
+
+            if (!neighbor) return;
+
+            let points = 0;
+
+            if (player.club && player.club === neighbor.club) {
+                points += 5;
+            }
+
+            if (player.nation && player.nation === neighbor.nation) {
+                points += 3;
+            }
+
+            if (player.league && player.league === neighbor.league) {
+                points += 2;
+            }
+
+            bestPoints = Math.max(bestPoints, points);
+        });
+
+        totalBestPoints += bestPoints;
+    });
+
+    const score = team.length
+        ? Math.round(totalBestPoints / (team.length * 10) * 100)
+        : 0;
 
     document.getElementById("chemistryScore").textContent =
         score + " / 100";
@@ -395,14 +475,26 @@ function renderPitch(){
   rows.appendChild(row);
  });
 
- function getChemistryColor(a,b){
-  const sameClub = a.club && a.club === b.club;
-  const sameNation = a.nation && a.nation === b.nation;
+ function getChemistryColor(a, b) {
+    let points = 0;
 
-  if(sameClub && sameNation) return "green";
-  if(sameClub || sameNation) return "yellow";
-  return "red";
- }
+    if (a.club && a.club === b.club) {
+        points += 5;
+    }
+
+    if (a.nation && a.nation === b.nation) {
+        points += 3;
+    }
+
+    if (a.league && a.league === b.league) {
+        points += 2;
+    }
+
+    if (points >= 5) return "green";
+    if (points > 0) return "yellow";
+
+    return "red";
+}
 
  function drawLink(keyA,keyB){
   const a = squad[keyA];
