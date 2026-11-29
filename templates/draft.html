@@ -4,36 +4,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#090b10">
-<title>FC DRAFT — Создание команды</title>
+<meta name="theme-color" content="#090d12">
+<title>FC DRAFT — Тактика</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:20px 16px 35px;background:#090b10;color:#f5f6f8;font-family:Manrope,sans-serif}
-.app{max-width:500px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
-.back{border:1px solid #29313d;background:#151b24;color:white;border-radius:10px;padding:10px 15px;font-weight:700}
-.step{font-size:10px;color:#e7bd68;font-weight:800;letter-spacing:1.5px}
-h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1;margin:0 0 9px;text-transform:uppercase}
-.subtitle{font-size:12px;color:#929bad;line-height:1.6;margin:0 0 25px}
-.section{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:800;margin:25px 0 13px;text-transform:uppercase}
-.formations{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.formation{padding:14px;background:#141b25;border:1px solid #293342;border-radius:13px;color:white;text-align:left;cursor:pointer;transition:.15s}
-.formation.selected{border-color:#e7bd68;background:#24251f;box-shadow:0 0 0 1px #e7bd68}
-.formation strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:23px;color:#f2d18a}
-.formation span{font-size:10px;color:#929bad}
-.mini-pitch{height:94px;margin-top:12px;border:1px solid #3e6650;border-radius:7px;background:linear-gradient(90deg,transparent 49.5%,#ffffff22 50%,transparent 50.5%),linear-gradient(#173c2b,#102d20);position:relative;overflow:hidden}
-.mini-pitch:before{content:"";position:absolute;left:25%;right:25%;top:0;bottom:0;border:1px solid #ffffff35}
-.mini-pitch:after{content:"";position:absolute;width:32px;height:32px;border:1px solid #ffffff35;border-radius:50%;left:calc(50% - 16px);top:30px}
-.preview{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding-top:10px}
-.dot{width:7px;height:7px;background:#e7bd68;border-radius:50%;box-shadow:0 0 7px #e7bd68}
-.info{padding:15px;background:#151c27;border:1px solid #293342;border-radius:12px;color:#9da7b5;font-size:11px;line-height:1.6;margin-top:20px}
-.info strong{color:#e7bd68}
-.continue{width:100%;margin-top:22px;padding:16px;border:0;border-radius:10px;background:linear-gradient(100deg,#d9ad57,#f2d18a);color:#17150f;font-weight:900;letter-spacing:1px;font-size:12px}
-.continue:active{transform:scale(.98)}
+:root {
+    --bg:#090d12;
+    --panel:#141e29;
+    --panel2:#1b2937;
+    --gold:#e8bd70;
+    --gold2:#f7d99d;
+    --muted:#91a0b1;
+    --line:rgba(255,255,255,.09);
+}
+
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body {
+    margin:0;
+    padding:18px 14px 35px;
+    color:#f5f7fa;
+    font-family:Manrope,sans-serif;
+    background:
+        radial-gradient(ellipse at 50% -15%,rgba(55,83,105,.23),transparent 48%),
+        var(--bg);
+}
+
+button { font:inherit; }
+
+.app {
+    width:100%;
+    max-width:520px;
+    margin:auto;
+}
+
+.top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:30px;
+}
+
+.back {
+    padding:10px 14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#151e28;
+    color:#edf1f6;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.step {
+    color:var(--gold);
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:1.8px;
+}
+
+.eyebrow {
+    margin-bottom:8px;
+    color:var(--gold);
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+h1 {
+    margin:0;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:clamp(42px,11vw,54px);
+    line-height:.93;
+    text-transform:uppercase;
+}
+
+.subtitle {
+    max-width:390px;
+    margin:12px 0 23px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.65;
+}
+
+.progress {
+    height:5px;
+    margin-bottom:9px;
+    overflow:hidden;
+    border-radius:10px;
+    background:#202b37;
+}
+
+.progress-fill {
+    width:20%;
+    height:100%;
+    border-radius:10px;
+    background:linear-gradient(90deg,#b58a45,var(--gold2));
+}
+
+.progress-caption {
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:23px;
+    color:#8291a2;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.progress-caption strong { color:var(--gold2); }
+
+.section-heading {
+    margin:0 0 11px;
+    color:#dce3eb;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:1.1px;
+}
+
+.formations {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:11px;
+}
+
+.formation {
+    min-width:0;
+    padding:11px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:17px;
+    background:linear-gradient(145deg,#1c2937,#121b25);
+    color:white;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+
+.formation:active { transform:scale(.98); }
+
+.formation.active {
+    border-color:var(--gold);
+    background:linear-gradient(145deg,#3c3528,#1b2937);
+    box-shadow:0 0 0 2px rgba(232,189,112,.12),0 10px 25px rgba(0,0,0,.2);
+}
+
+.formation-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    margin-bottom:9px;
+}
+
+.formation-name {
+    color:var(--gold2);
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:26px;
+    font-weight:900;
+    line-height:1;
+}
+
+.formation-check {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:20px;
+    height:20px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:50%;
+    color:transparent;
+    font-size:11px;
+}
+
+.formation.active .formation-check {
+    border-color:var(--gold);
+    background:var(--gold);
+    color:#211a0f;
+}
+
+.mini-pitch {
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-around;
+    gap:5px;
+    min-height:145px;
+    padding:10px 5px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:9px;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.025) 0,
+            rgba(255,255,255,.025) 25px,
+            transparent 25px,
+            transparent 50px
+        ),
+        linear-gradient(145deg,#17603d,#10452f);
+}
+
+.mini-pitch:before {
+    content:"";
+    position:absolute;
+    inset:5px;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:4px;
+    pointer-events:none;
+}
+
+.mini-pitch:after {
+    content:"";
+    position:absolute;
+    left:5px;
+    right:5px;
+    top:50%;
+    border-top:1px solid rgba(255,255,255,.22);
+    pointer-events:none;
+}
+
+.mini-circle {
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:34px;
+    height:34px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+}
+
+.mini-row {
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:clamp(4px,2vw,9px);
+}
+
+.dot {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:19px;
+    height:19px;
+    border:1px solid rgba(255,255,255,.5);
+    border-radius:50%;
+    background:linear-gradient(145deg,#f4d79b,#b88a42);
+    color:#292012;
+    font-size:7px;
+    font-weight:900;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);
+}
+
+.formation-description {
+    min-height:30px;
+    margin-top:9px;
+    color:#aab6c4;
+    font-size:10px;
+    line-height:1.5;
+}
+
+.tactical-label {
+    display:inline-block;
+    margin-top:8px;
+    padding:5px 8px;
+    border:1px solid rgba(232,189,112,.18);
+    border-radius:20px;
+    background:rgba(232,189,112,.08);
+    color:var(--gold2);
+    font-size:8px;
+    font-weight:900;
+    letter-spacing:.8px;
+}
+
+.info-panel {
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin-top:17px;
+    padding:15px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:linear-gradient(145deg,#182431,#111923);
+}
+
+.info-icon {
+    display:flex;
+    flex:0 0 34px;
+    align-items:center;
+    justify-content:center;
+    width:34px;
+    height:34px;
+    border-radius:11px;
+    background:rgba(232,189,112,.12);
+    color:var(--gold2);
+    font-size:17px;
+}
+
+.info-title {
+    margin-bottom:4px;
+    color:#f0d39b;
+    font-size:11px;
+    font-weight:900;
+}
+
+.info-text {
+    color:#9aa9b9;
+    font-size:10px;
+    line-height:1.6;
+}
+
+.selected-summary {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:17px;
+    padding:13px 15px;
+    border:1px solid rgba(232,189,112,.17);
+    border-radius:13px;
+    background:rgba(232,189,112,.06);
+}
+
+.summary-label {
+    color:#9caaba;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.summary-value {
+    color:var(--gold2);
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:24px;
+    font-weight:900;
+}
+
+.confirm {
+    width:100%;
+    margin-top:18px;
+    padding:17px 15px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:13px;
+    background:linear-gradient(100deg,#c99c50,#f2d596);
+    color:#19150e;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:1px;
+    box-shadow:0 8px 24px rgba(191,145,65,.15);
+    cursor:pointer;
+}
+
+.confirm:disabled {
+    opacity:.5;
+    cursor:wait;
+}
+
+@media(max-width:360px) {
+    body { padding-left:10px; padding-right:10px; }
+    .formations { gap:8px; }
+    .formation { padding:8px; }
+    .mini-pitch { min-height:130px; }
+    .dot { width:16px; height:16px; font-size:6px; }
+}
 </style>
 </head>
 
@@ -41,79 +382,154 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1;margin
 <main class="app">
 
 <header class="top">
-<button class="back" onclick="goHome()">← Назад</button>
-<div class="step">ЭТАП 01 / 05</div>
+    <button class="back" onclick="goHome()">← НАЗАД</button>
+    <div class="step">ЭТАП 01 / 05</div>
 </header>
 
-<div class="step">FC DRAFT · TEAM BUILDER</div>
+<div class="eyebrow">FC DRAFT · TACTICAL SETUP</div>
 <h1>Выбери свою<br>схему игры</h1>
-<p class="subtitle">Тактическая расстановка определит позиции твоих футболистов на поле.</p>
+<p class="subtitle">Расстановка определяет структуру команды. Выбери тактику, которая подходит твоему стилю футбола.</p>
 
-<div class="section">Тактическая схема</div>
-
-<section class="formations">
-
-<button class="formation selected" data-formation="4-3-3" onclick="selectFormation(this)">
-<strong>4-3-3</strong>
-<span>Атакующий футбол</span>
-<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
-</button>
-
-<button class="formation" data-formation="4-4-2" onclick="selectFormation(this)">
-<strong>4-4-2</strong>
-<span>Сбалансированная игра</span>
-<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i></div></div>
-</button>
-
-<button class="formation" data-formation="4-2-3-1" onclick="selectFormation(this)">
-<strong>4-2-3-1</strong>
-<span>Контроль центра</span>
-<div class="mini-pitch"><div class="preview"><i class="dot"></i></div></div>
-</button>
-
-<button class="formation" data-formation="3-5-2" onclick="selectFormation(this)">
-<strong>3-5-2</strong>
-<span>Доминирование в центре</span>
-<div class="mini-pitch"><div class="preview"><i class="dot"></i><i class="dot"></i></div></div>
-</button>
-
-</section>
-
-<div class="info">
-<strong>Тактический совет</strong><br>
-Выбирай схему под свой стиль игры. В дальнейшем расстановка будет влиять на позиции игроков, сыгранность и общую силу команды.
+<div class="progress">
+    <div class="progress-fill"></div>
 </div>
 
-<button class="continue" onclick="continueDraft()">ПОДТВЕРДИТЬ СХЕМУ →</button>
+<div class="progress-caption">
+    <span>ПОДГОТОВКА К ДРАФТУ</span>
+    <strong>ШАГ 1 ИЗ 5</strong>
+</div>
+
+<div class="section-heading">ВЫБЕРИ ТАКТИЧЕСКУЮ СХЕМУ</div>
+
+<div class="formations" id="formations">
+
+    <button class="formation active" type="button" data-formation="4-3-3" onclick="selectFormation('4-3-3')">
+        <div class="formation-top">
+            <div class="formation-name">4-3-3</div>
+            <div class="formation-check">✓</div>
+        </div>
+        <div class="mini-pitch">
+            <div class="mini-circle"></div>
+            <div class="mini-row"><span class="dot">LW</span><span class="dot">ST</span><span class="dot">RW</span></div>
+            <div class="mini-row"><span class="dot">CM</span><span class="dot">CM</span><span class="dot">CM</span></div>
+            <div class="mini-row"><span class="dot">LB</span><span class="dot">CB</span><span class="dot">CB</span><span class="dot">RB</span></div>
+            <div class="mini-row"><span class="dot">GK</span></div>
+        </div>
+        <div class="formation-description">Широкая атака, активные фланги и высокий прессинг.</div>
+        <span class="tactical-label">АТАКА</span>
+    </button>
+
+    <button class="formation" type="button" data-formation="4-4-2" onclick="selectFormation('4-4-2')">
+        <div class="formation-top">
+            <div class="formation-name">4-4-2</div>
+            <div class="formation-check">✓</div>
+        </div>
+        <div class="mini-pitch">
+            <div class="mini-circle"></div>
+            <div class="mini-row"><span class="dot">ST</span><span class="dot">ST</span></div>
+            <div class="mini-row"><span class="dot">LM</span><span class="dot">CM</span><span class="dot">CM</span><span class="dot">RM</span></div>
+            <div class="mini-row"><span class="dot">LB</span><span class="dot">CB</span><span class="dot">CB</span><span class="dot">RB</span></div>
+            <div class="mini-row"><span class="dot">GK</span></div>
+        </div>
+        <div class="formation-description">Сбалансированная структура с двумя нападающими.</div>
+        <span class="tactical-label">БАЛАНС</span>
+    </button>
+
+    <button class="formation" type="button" data-formation="4-2-3-1" onclick="selectFormation('4-2-3-1')">
+        <div class="formation-top">
+            <div class="formation-name">4-2-3-1</div>
+            <div class="formation-check">✓</div>
+        </div>
+        <div class="mini-pitch">
+            <div class="mini-circle"></div>
+            <div class="mini-row"><span class="dot">ST</span></div>
+            <div class="mini-row"><span class="dot">LAM</span><span class="dot">CAM</span><span class="dot">RAM</span></div>
+            <div class="mini-row"><span class="dot">CDM</span><span class="dot">CDM</span></div>
+            <div class="mini-row"><span class="dot">LB</span><span class="dot">CB</span><span class="dot">CB</span><span class="dot">RB</span></div>
+            <div class="mini-row"><span class="dot">GK</span></div>
+        </div>
+        <div class="formation-description">Контроль центра поля и поддержка атакующего игрока.</div>
+        <span class="tactical-label">КОНТРОЛЬ</span>
+    </button>
+
+    <button class="formation" type="button" data-formation="3-5-2" onclick="selectFormation('3-5-2')">
+        <div class="formation-top">
+            <div class="formation-name">3-5-2</div>
+            <div class="formation-check">✓</div>
+        </div>
+        <div class="mini-pitch">
+            <div class="mini-circle"></div>
+            <div class="mini-row"><span class="dot">ST</span><span class="dot">ST</span></div>
+            <div class="mini-row"><span class="dot">LM</span><span class="dot">CM</span><span class="dot">CAM</span><span class="dot">CM</span><span class="dot">RM</span></div>
+            <div class="mini-row"><span class="dot">CB</span><span class="dot">CB</span><span class="dot">CB</span></div>
+            <div class="mini-row"><span class="dot">GK</span></div>
+        </div>
+        <div class="formation-description">Плотный центр и численное преимущество в полузащите.</div>
+        <span class="tactical-label">ЦЕНТР ПОЛЯ</span>
+    </button>
+
+</div>
+
+<div class="info-panel">
+    <div class="info-icon">✦</div>
+    <div>
+        <div class="info-title">Тактика влияет на твою команду</div>
+        <div class="info-text">Игроков для каждой позиции ты выберешь на следующем этапе. Подбирай схему с учётом доступных футболистов и будущей сыгранности.</div>
+    </div>
+</div>
+
+<div class="selected-summary">
+    <span class="summary-label">ВЫБРАННАЯ СХЕМА</span>
+    <strong class="summary-value" id="selectedFormation">4-3-3</strong>
+</div>
+
+<button class="confirm" id="continueButton" onclick="continueDraft()">
+    ПЕРЕЙТИ К СБОРКЕ СОСТАВА →
+</button>
 
 </main>
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-
-let selectedFormation = "4-3-3";
-
-function selectFormation(button){
-    document.querySelectorAll(".formation").forEach(item => {
-        item.classList.remove("selected");
-    });
-
-    button.classList.add("selected");
-    selectedFormation = button.dataset.formation;
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand();
 }
 
-function goHome(){
+let selectedFormation = "4-3-3";
+let isStarting = false;
+
+function selectFormation(formation) {
+    selectedFormation = formation;
+
+    document.querySelectorAll(".formation").forEach(card => {
+        card.classList.toggle(
+            "active",
+            card.dataset.formation === formation
+        );
+    });
+
+    document.getElementById("selectedFormation").textContent = formation;
+}
+
+function goHome() {
     window.location.href = "/";
 }
 
-async function continueDraft(){
-    sessionStorage.setItem("fcDraftFormation", selectedFormation);
+async function continueDraft() {
+    if (isStarting) return;
+
+    isStarting = true;
+    const button = document.getElementById("continueButton");
+    button.disabled = true;
+    button.textContent = "ГОТОВИМ ТВОЙ ДРАФТ...";
 
     try {
+        sessionStorage.setItem("fcDraftFormation", selectedFormation);
+
         const response = await fetch("/api/draft/start", {
-            method: "POST"
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
         });
 
         const data = await response.json();
@@ -126,10 +542,16 @@ async function continueDraft(){
         window.location.href = "/players";
 
     } catch (error) {
-        alert("Не удалось начать драфт. Попробуй открыть игру через Telegram.");
-        console.error(error);
+        alert("Ошибка запуска драфта: " + error.message);
+        console.error("FC DRAFT START ERROR:", error);
+
+        isStarting = false;
+        button.disabled = false;
+        button.textContent = "ПЕРЕЙТИ К СБОРКЕ СОСТАВА →";
     }
 }
 </script>
 </body>
 </html>
+
+
