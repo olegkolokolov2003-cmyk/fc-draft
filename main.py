@@ -8,7 +8,8 @@ import logging
 import hashlib
 import hmac
 import time
-from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify, session
+from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify, session, redirect
+from functools import wraps
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
     Application,
@@ -27,6 +28,14 @@ web_app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="None"
 )
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("telegram_id"):
+            return redirect("/")
+        return view(*args, **kwargs)
+
+    return wrapped
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
 
@@ -43,6 +52,7 @@ def api_auth():
     init_data = body.get("initData", "")
 
     user = verify_telegram_data(init_data)
+    
 
     if not user:
         return jsonify({"error": "Ошибка авторизации Telegram"}), 401
@@ -105,11 +115,13 @@ def home():
 
 
 @web_app.get("/draft")
+@login_required
 def draft_page():
     return render_template("draft.html")
 
 
 @web_app.get("/players")
+@login_required
 def players_page():
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
@@ -117,10 +129,14 @@ def players_page():
     players = player_data["players"]
 
     return render_template("players.html", players=players)
+    
     @web_app.get("/team")
+    @login_required
 def team_page():
     return render_template("team.html")
+    
 @web_app.get("/match")
+@login_required
 def match_page():
     return render_template("match.html")
 
