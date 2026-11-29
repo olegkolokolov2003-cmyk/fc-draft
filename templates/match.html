@@ -8,412 +8,61 @@
 <title>FC DRAFT — Match Center</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
-:root {
-    --bg: #080d17;
-    --panel: #111a29;
-    --panel2: #0c1421;
-    --gold: #e8c477;
-    --muted: #8491a5;
-    --line: rgba(255,255,255,.08);
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 24px 16px 45px;
-    background:
-        radial-gradient(ellipse at 50% -15%, #26344b 0%, transparent 55%),
-        var(--bg);
-    color: #f5f7fb;
-    font-family: Arial, sans-serif;
-}
-
-.container {
-    width: 100%;
-    max-width: 560px;
-    margin: auto;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.brand {
-    color: var(--gold);
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 4px;
-}
-
-.match-number {
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.heading {
-    margin-bottom: 22px;
-    text-align: center;
-}
-
-.heading h1 {
-    margin: 0 0 8px;
-    font-size: 27px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.heading p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.progress {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 20px;
-}
-
-.progress-step {
-    flex: 1;
-    height: 4px;
-    border-radius: 5px;
-    background: #263247;
-}
-
-.progress-step.active,
-.progress-step.completed {
-    background: var(--gold);
-}
-
-.match-panel {
-    position: relative;
-    overflow: hidden;
-    padding: 25px 18px 22px;
-    border: 1px solid rgba(232,196,119,.22);
-    border-radius: 20px;
-    background: linear-gradient(145deg, #1a2638, #101827 70%);
-    box-shadow: 0 20px 55px rgba(0,0,0,.28);
-}
-
-.match-panel::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 12%;
-    right: 12%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-}
-
-.competition {
-    color: var(--gold);
-    text-align: center;
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    margin-bottom: 25px;
-}
-
-.teams {
-    display: grid;
-    grid-template-columns: 1fr 90px 1fr;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-}
-
-.team {
-    min-width: 0;
-}
-
-.crest {
-    width: 76px;
-    height: 82px;
-    margin: 0 auto 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    clip-path: polygon(50% 0%, 94% 13%, 88% 70%, 50% 100%, 12% 70%, 6% 13%);
-    background: linear-gradient(145deg, #e8c477, #80602c);
-    color: #101827;
-    font-size: 25px;
-    font-weight: 900;
-}
-
-.crest.opponent {
-    background: linear-gradient(145deg, #53657d, #253449);
-    color: #f4f6fa;
-}
-
-.team-name {
-    min-height: 30px;
-    color: #e5eaf2;
-    font-size: 11px;
-    line-height: 1.4;
-    font-weight: 900;
-    letter-spacing: .5px;
-}
-
-.team-rating {
-    margin-top: 7px;
-    color: var(--gold);
-    font-size: 12px;
-    font-weight: 900;
-}
-
-.vs {
-    color: #68778c;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.scoreboard {
-    margin-top: 27px;
-    padding: 18px 12px;
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    background: rgba(5,10,18,.62);
-    text-align: center;
-}
-
-.phase {
-    color: var(--gold);
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.score {
-    margin: 9px 0 5px;
-    font-size: 43px;
-    line-height: 1;
-    font-weight: 900;
-    letter-spacing: 5px;
-    font-variant-numeric: tabular-nums;
-}
-
-.clock {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.status {
-    margin-top: 16px;
-    color: #aeb9c9;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.section-title {
-    margin: 26px 0 12px;
-    color: #e5eaf2;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.events {
-    min-height: 105px;
-    padding: 4px 15px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--panel);
-}
-
-.empty-event {
-    padding: 25px 5px;
-    color: #718096;
-    text-align: center;
-    font-size: 11px;
-}
-
-.event {
-    display: grid;
-    grid-template-columns: 42px 25px 1fr;
-    gap: 8px;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 11px;
-}
-
-.event:last-child {
-    border-bottom: 0;
-}
-
-.event-minute {
-    color: var(--gold);
-    font-weight: 900;
-}
-
-.event-icon {
-    font-size: 16px;
-    text-align: center;
-}
-
-.event-text {
-    color: #d5dce7;
-    line-height: 1.4;
-}
-
-.penalties {
-    display: none;
-    margin-top: 18px;
-    padding: 17px;
-    border: 1px solid rgba(232,196,119,.25);
-    border-radius: 14px;
-    background: linear-gradient(145deg, #202a3a, #111a29);
-}
-
-.penalties-title {
-    margin-bottom: 15px;
-    color: var(--gold);
-    text-align: center;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.penalty-score {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 22px;
-    font-size: 28px;
-    font-weight: 900;
-}
-
-.penalty-score span:nth-child(2) {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.penalty-caption {
-    margin-top: 8px;
-    color: var(--muted);
-    text-align: center;
-    font-size: 10px;
-}
-
-.result {
-    display: none;
-    margin-top: 18px;
-    padding: 18px;
-    border: 1px solid rgba(232,196,119,.3);
-    border-radius: 14px;
-    background: rgba(232,196,119,.07);
-    text-align: center;
-}
-
-.result-title {
-    color: var(--gold);
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.result-text {
-    margin-top: 8px;
-    color: #aeb9c9;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.reward {
-    margin-top: 12px;
-    color: var(--gold);
-    font-size: 14px;
-    font-weight: 900;
-}
-
-.play-button {
-    width: 100%;
-    margin-top: 22px;
-    padding: 17px;
-    border: 0;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #f0d18f, #bd9148);
-    color: #17130c;
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.play-button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-
-.history {
-    display: none;
-}
-
-.history-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
-    border-bottom: 1px solid var(--line);
-    color: #d5dce7;
-    font-size: 11px;
-}
-
-.history-item:last-child {
-    border-bottom: 0;
-}
-
-.history-result {
-    color: var(--gold);
-    font-weight: 900;
-    white-space: nowrap;
-}
-
-.footer {
-    margin-top: 20px;
-    color: #566478;
-    text-align: center;
-    font-size: 9px;
-    letter-spacing: 1px;
-}
-
-.error {
-    margin-top: 15px;
-    color: #ff8b8b;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1.5;
-}
-
-@media (max-width: 380px) {
-    .teams {
-        grid-template-columns: 1fr 55px 1fr;
-    }
-
-    .crest {
-        width: 65px;
-        height: 72px;
-    }
-
-    .score {
-        font-size: 37px;
-    }
-}
+*{box-sizing:border-box}
+:root{--bg:#080d17;--panel:#111a29;--gold:#e8c477;--muted:#8491a5;--line:rgba(255,255,255,.08)}
+body{margin:0;min-height:100vh;padding:24px 16px 45px;background:radial-gradient(ellipse at 50% -15%,#26344b 0%,transparent 55%),var(--bg);color:#f5f7fb;font-family:Arial,sans-serif}
+.container{width:100%;max-width:560px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.brand{color:var(--gold);font-size:13px;font-weight:900;letter-spacing:4px}
+.match-number{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:2px}
+.heading{margin-bottom:22px;text-align:center}
+.heading h1{margin:0 0 8px;font-size:27px;font-weight:900;letter-spacing:1px}
+.heading p{margin:0;color:var(--muted);font-size:12px}
+.progress{display:flex;gap:6px;margin-bottom:20px}
+.progress-step{flex:1;height:4px;border-radius:5px;background:#263247}
+.progress-step.active,.progress-step.completed{background:var(--gold)}
+.match-panel{position:relative;overflow:hidden;padding:25px 18px 22px;border:1px solid rgba(232,196,119,.22);border-radius:20px;background:linear-gradient(145deg,#1a2638,#101827 70%);box-shadow:0 20px 55px rgba(0,0,0,.28)}
+.match-panel:before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.competition{color:var(--gold);text-align:center;font-size:9px;font-weight:900;letter-spacing:3px;margin-bottom:25px}
+.teams{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;text-align:center;gap:8px}
+.team{min-width:0}
+.crest{width:76px;height:82px;margin:0 auto 13px;display:flex;align-items:center;justify-content:center;clip-path:polygon(50% 0%,94% 13%,88% 70%,50% 100%,12% 70%,6% 13%);background:linear-gradient(145deg,#e8c477,#80602c);color:#101827;font-size:25px;font-weight:900}
+.crest.opponent{background:linear-gradient(145deg,#53657d,#253449);color:#f4f6fa}
+.team-name{min-height:30px;color:#e5eaf2;font-size:11px;line-height:1.4;font-weight:900;letter-spacing:.5px}
+.team-rating{margin-top:7px;color:var(--gold);font-size:12px;font-weight:900}
+.vs{color:#68778c;font-size:13px;font-weight:900;letter-spacing:2px}
+.scoreboard{margin-top:27px;padding:18px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(5,10,18,.62);text-align:center}
+.phase{color:var(--gold);font-size:9px;font-weight:900;letter-spacing:2px}
+.score{margin:9px 0 5px;font-size:43px;line-height:1;font-weight:900;letter-spacing:5px;font-variant-numeric:tabular-nums}
+.clock{color:var(--muted);font-size:11px;font-weight:800}
+.status{margin-top:16px;color:#aeb9c9;text-align:center;font-size:11px;line-height:1.6}
+.section-title{margin:26px 0 12px;color:#e5eaf2;font-size:10px;font-weight:900;letter-spacing:2px}
+.events{min-height:105px;padding:4px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.empty-event{padding:25px 5px;color:#718096;text-align:center;font-size:11px}
+.event{display:grid;grid-template-columns:42px 25px 1fr;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px}
+.event:last-child{border-bottom:0}
+.event-minute{color:var(--gold);font-weight:900}
+.event-icon{font-size:16px;text-align:center}
+.event-text{color:#d5dce7;line-height:1.4}
+.penalties{display:none;margin-top:18px;padding:17px;border:1px solid rgba(232,196,119,.25);border-radius:14px;background:linear-gradient(145deg,#202a3a,#111a29)}
+.penalties-title{margin-bottom:15px;color:var(--gold);text-align:center;font-size:10px;font-weight:900;letter-spacing:2px}
+.penalty-score{display:flex;justify-content:center;align-items:center;gap:22px;font-size:28px;font-weight:900}
+.penalty-score span:nth-child(2){color:var(--muted);font-size:13px}
+.penalty-caption{margin-top:8px;color:var(--muted);text-align:center;font-size:10px}
+.result{display:none;margin-top:18px;padding:18px;border:1px solid rgba(232,196,119,.3);border-radius:14px;background:rgba(232,196,119,.07);text-align:center}
+.result-title{color:var(--gold);font-size:19px;font-weight:900;letter-spacing:1px}
+.result-text{margin-top:8px;color:#aeb9c9;font-size:11px;line-height:1.6}
+.reward{margin-top:12px;color:var(--gold);font-size:14px;font-weight:900}
+.play-button{width:100%;margin-top:22px;padding:17px;border:0;border-radius:11px;background:linear-gradient(135deg,#f0d18f,#bd9148);color:#17130c;font-size:12px;font-weight:900;letter-spacing:1.5px;cursor:pointer;transition:.2s}
+.play-button:disabled{opacity:.45;cursor:not-allowed}
+.secondary-button{display:none;width:100%;margin-top:10px;padding:15px;border:1px solid rgba(232,196,119,.3);border-radius:11px;background:#172235;color:#e8c477;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.history{display:none}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);color:#d5dce7;font-size:11px}
+.history-item:last-child{border-bottom:0}
+.history-result{color:var(--gold);font-weight:900;white-space:nowrap}
+.footer{margin-top:20px;color:#566478;text-align:center;font-size:9px;letter-spacing:1px}
+.error{margin-top:15px;color:#ff8b8b;text-align:center;font-size:11px;line-height:1.5}
+@media(max-width:380px){.teams{grid-template-columns:1fr 55px 1fr}.crest{width:65px;height:72px}.score{font-size:37px}}
 </style>
 </head>
 
@@ -439,7 +88,6 @@ body {
     </div>
 
     <main class="match-panel">
-
         <div class="competition">DRAFT CHAMPIONSHIP</div>
 
         <div class="teams">
@@ -464,14 +112,10 @@ body {
             <div class="clock" id="clock">00:00</div>
         </div>
 
-        <div class="status" id="matchStatus">
-            Загружаем информацию о матче...
-        </div>
-
+        <div class="status" id="matchStatus">Загружаем информацию о матче...</div>
     </main>
 
     <div class="section-title">СОБЫТИЯ МАТЧА</div>
-
     <div class="events" id="events">
         <div class="empty-event">Матч ещё не начался</div>
     </div>
@@ -492,23 +136,20 @@ body {
         <div class="reward" id="reward"></div>
     </div>
 
-    <div class="section-title history" id="historyTitle">
-        ИСТОРИЯ СЕРИИ
-    </div>
-
+    <div class="section-title history" id="historyTitle">ИСТОРИЯ СЕРИИ</div>
     <div class="events history" id="history"></div>
 
-    <button class="play-button" id="playButton"
-            onclick="playMatch()" disabled>
+    <button class="play-button" id="playButton" onclick="playMatch()" disabled>
         ЗАГРУЗКА...
+    </button>
+
+    <button class="secondary-button" id="menuButton" onclick="goToMenu()">
+        ВЕРНУТЬСЯ В МЕНЮ
     </button>
 
     <div class="error" id="error"></div>
 
-    <div class="footer">
-        FC DRAFT · ULTIMATE FOOTBALL EXPERIENCE
-    </div>
-
+    <div class="footer">FC DRAFT · ULTIMATE FOOTBALL EXPERIENCE</div>
 </div>
 
 <script>
@@ -538,9 +179,29 @@ function wait(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function goToMenu() {
+    window.location.href = "/";
+}
+
+function resetMatchScreen() {
+    $("result").style.display = "none";
+    $("penalties").style.display = "none";
+    $("events").innerHTML =
+        '<div class="empty-event">Матч ещё не начался</div>';
+
+    $("userPenalties").textContent = "0";
+    $("opponentPenalties").textContent = "0";
+
+    updateScore(0, 0);
+    setPhase("ПОДГОТОВКА К МАТЧУ", "00:00");
+
+    $("menuButton").style.display = "none";
+    $("playButton").style.display = "block";
+    $("error").textContent = "";
+}
+
 function addEvent(minute, icon, text) {
     const container = $("events");
-
     const empty = container.querySelector(".empty-event");
     if (empty) empty.remove();
 
@@ -606,7 +267,8 @@ function renderHistory(history) {
         }
 
         result.textContent =
-            resultText + (match.result === "win" ? " · ПОБЕДА" : " · ПОРАЖЕНИЕ");
+            resultText +
+            (match.result === "win" ? " · ПОБЕДА" : " · ПОРАЖЕНИЕ");
 
         item.append(name, result);
         $("history").appendChild(item);
@@ -614,6 +276,11 @@ function renderHistory(history) {
 }
 
 async function loadMatch() {
+    resetMatchScreen();
+
+    $("playButton").disabled = true;
+    $("playButton").textContent = "ЗАГРУЗКА...";
+
     try {
         const response = await fetch("/api/match/state", {
             method: "GET",
@@ -638,12 +305,12 @@ async function loadMatch() {
         $("opponentName").textContent = data.opponent.name;
 
         updateScore(0, 0);
-        updateProgress(data.matchNumber, data.history);
-        renderHistory(data.history);
+        updateProgress(data.matchNumber, data.history || []);
+        renderHistory(data.history || []);
 
         setPhase("ПОДГОТОВКА К МАТЧУ", "00:00");
 
-        if (data.history.length) {
+        if (data.history && data.history.length) {
             setStatus(
                 "Ты прошёл " + data.history.length +
                 " из 5 матчей. Следующий соперник уже ждёт."
@@ -657,29 +324,27 @@ async function loadMatch() {
             "НАЧАТЬ МАТЧ " + data.matchNumber;
 
     } catch (error) {
+        matchData = null;
         showError(error.message);
 
         $("playButton").disabled = true;
         $("playButton").textContent = "МАТЧ НЕДОСТУПЕН";
 
-        setStatus(
-            "Не удалось загрузить информацию о текущем матче."
-        );
+        setStatus("Не удалось загрузить информацию о текущем матче.");
+
+        // Если серия уже закончилась, даём возможность выйти в меню.
+        if (error.message.includes("Активный драфт не найден") ||
+            error.message.includes("Все матчи серии завершены")) {
+            $("menuButton").style.display = "block";
+            setStatus("Активная серия не найдена. Можно вернуться в меню.");
+        }
     }
 }
 
 function getPhase(event) {
-    if (event.minute === "П") {
-        return "СЕРИЯ ПЕНАЛЬТИ";
-    }
-
-    if (event.minute === 45) {
-        return "ПЕРЕРЫВ";
-    }
-
-    if (event.minute === 46) {
-        return "ВТОРОЙ ТАЙМ";
-    }
+    if (event.minute === "П") return "СЕРИЯ ПЕНАЛЬТИ";
+    if (event.minute === 45) return "ПЕРЕРЫВ";
+    if (event.minute === 46) return "ВТОРОЙ ТАЙМ";
 
     if (event.minute === 90) {
         return event.text.includes("дополнительное")
@@ -696,7 +361,6 @@ function getPhase(event) {
 
 function formatClock(minute) {
     if (minute === "П") return "ПЕНАЛЬТИ";
-
     return String(minute).padStart(2, "0") + ":00";
 }
 
@@ -710,7 +374,6 @@ async function showMatchEvents(data) {
 
     for (const event of data.events) {
         const phase = getPhase(event);
-
         setPhase(phase, formatClock(event.minute));
 
         if (event.team === "user" && event.icon === "⚽") {
@@ -738,7 +401,6 @@ async function showMatchEvents(data) {
         }
 
         addEvent(event.minute, event.icon, event.text);
-
         setStatus(event.text);
 
         await wait(550);
@@ -752,23 +414,30 @@ function showResult(data) {
 
     if (data.won) {
         $("resultTitle").textContent =
-            data.draftStatus === "completed"
-                ? "ЧЕМПИОН!"
-                : "ПОБЕДА";
+            data.draftStatus === "completed" ? "ЧЕМПИОН!" : "ПОБЕДА";
 
         $("resultText").textContent =
             data.draftStatus === "completed"
                 ? "Невероятно! Ты выиграл все пять матчей и стал чемпионом драфта."
                 : "Отличная игра! Ты проходишь в следующий раунд.";
 
-        $("reward").textContent =
-            "+" + data.reward + " МОНЕТ";
+        $("reward").textContent = "+" + data.reward + " МОНЕТ";
 
         setStatus(
             data.draftStatus === "completed"
                 ? "СЕРИЯ ЗАВЕРШЕНА. ТЫ ЧЕМПИОН!"
-                : "Победа! Следующий соперник уже ждёт тебя."
+                : "Победа! Ты можешь перейти к следующему матчу."
         );
+
+        if (data.draftStatus === "completed") {
+            $("playButton").style.display = "none";
+            $("menuButton").style.display = "block";
+        } else {
+            $("playButton").style.display = "block";
+            $("playButton").disabled = false;
+            $("playButton").textContent =
+                "СЛЕДУЮЩИЙ МАТЧ " + data.nextMatch;
+        }
 
     } else {
         $("resultTitle").textContent = "ПОРАЖЕНИЕ";
@@ -779,26 +448,37 @@ function showResult(data) {
         $("reward").textContent = "Награда за этот матч: 0";
 
         setStatus("Матч завершён. Серия драфта окончена.");
+
+        $("playButton").style.display = "none";
+        $("menuButton").style.display = "block";
     }
 
     if (data.method === "penalties") {
         $("resultText").textContent +=
             " Победитель определён в серии пенальти.";
     }
+}
+
+async function continueToNextMatch() {
+    if (playing) return;
 
     $("playButton").disabled = true;
+    $("playButton").textContent = "ЗАГРУЖАЕМ СЛЕДУЮЩИЙ МАТЧ...";
 
-    if (data.draftStatus === "completed") {
-        $("playButton").textContent = "СЕРИЯ ЗАВЕРШЕНА";
-    } else if (!data.won) {
-        $("playButton").textContent = "ДРАФТ ЗАВЕРШЁН";
-    } else {
-        $("playButton").textContent = "МАТЧ ЗАВЕРШЁН";
-    }
+    await loadMatch();
 }
 
 async function playMatch() {
     if (playing || !matchData) return;
+
+    // Если предыдущий матч уже завершён победой,
+    // эта кнопка переводит на следующий матч.
+    if ($("result").style.display === "block") {
+        if (matchData.matchNumber < 5) {
+            await continueToNextMatch();
+        }
+        return;
+    }
 
     playing = true;
 
@@ -828,7 +508,8 @@ async function playMatch() {
         await showMatchEvents(data);
         showResult(data);
 
-        // Обновляем историю серии
+        // Сервер уже обновил номер матча и сохранил результат.
+        // Обновляем только историю, не сбрасывая экран результата.
         await wait(300);
 
         try {
@@ -838,8 +519,21 @@ async function playMatch() {
 
             if (stateResponse.ok) {
                 const state = await stateResponse.json();
-                renderHistory(state.history);
-                updateProgress(state.matchNumber, state.history);
+                renderHistory(state.history || []);
+                updateProgress(
+                    state.matchNumber,
+                    state.history || []
+                );
+            } else {
+                // После поражения активного драфта уже нет.
+                // Это нормальное завершение серии.
+                updateProgress(
+                    data.matchNumber,
+                    Array.from(
+                        {length: data.matchNumber},
+                        (_, i) => i
+                    )
+                );
             }
         } catch (historyError) {
             console.error(historyError);
@@ -847,7 +541,6 @@ async function playMatch() {
 
     } catch (error) {
         showError(error.message);
-
         setStatus("Не удалось провести матч. Попробуй ещё раз.");
 
         $("playButton").disabled = false;
@@ -860,7 +553,6 @@ async function playMatch() {
 
 loadMatch();
 </script>
-
 </body>
 </html>
 
