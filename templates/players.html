@@ -653,7 +653,7 @@ function renderPitch(){
   (count/11*100)+"%";
 
  document.getElementById("confirmButton").disabled =
-  count !== 11;
+  count !== 11 || bench.length !== 7;
  updateChemistryScore();
 }
 
@@ -669,8 +669,71 @@ function selectSlot(key, position) {
     selectedSlot = key;
 
     renderPitch();
-    renderPlayers(position);
+    
+function renderPlayers(position) {
+    const list = document.getElementById("playersList");
+    const title = document.getElementById("playersTitle");
+
+    list.innerHTML = "";
+
+    let available = [];
+
+    if (benchMode) {
+        const current = benchPositions[bench.length];
+
+        title.textContent = current.title;
+
+        const categories = {
+            GK: ["GK"],
+            DEF: ["LB", "RB", "CB", "LWB", "RWB"],
+            MID: ["CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"],
+            ATT: ["ST", "CF", "LW", "RW", "LF", "RF"]
+        };
+
+        available = players.filter(p =>
+            p.positions.some(pos => categories[current.type].includes(pos)) &&
+            !Object.values(squad).some(s => s.id === p.id) &&
+            !bench.some(s => s.id === p.id)
+        );
+    } else {
+        title.textContent = "Выбери игрока · " + position;
+
+        available = players.filter(p =>
+            p.positions.includes(position) &&
+            !Object.values(squad).some(s => s.id === p.id) &&
+            !bench.some(s => s.id === p.id)
+        );
+    }
+
+    if (!available.length) {
+        list.innerHTML =
+            '<div class="empty-state">Подходящих игроков больше нет.</div>';
+        return;
+    }
+
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
+    const offered = shuffled.slice(0, 4);
+
+    offered.forEach(player => {
+        const button = document.createElement("button");
+        button.className = "player";
+
+        button.innerHTML = `
+            <div class="card-rating">
+                <strong>${player.rating}</strong>
+                <span>${benchMode ? "SUB" : position}</span>
+            </div>
+            <div class="player-info">
+                <strong>${player.name}</strong>
+                <span class="nation-flag">${getNationFlag(player.nation)}</span>
+            </div>
+        `;
+
+        button.onclick = () => choosePlayer(player);
+        list.appendChild(button);
+    });
 }
+
 
 function getNationFlag(nation) {
     const flags = {
@@ -766,31 +829,64 @@ function renderPlayers(position){
 
 
 
-function choosePlayer(player){
- if(!selectedSlot) return;
 
- // Защита от повторного выбора футболиста
- const alreadySelected = Object.values(squad).some(
-  s => s.id === player.id
- );
+function choosePlayer(player) {
 
- if(alreadySelected) return;
+    // Режим выбора запасных
+    if (benchMode) {
+        if (bench.length >= 7) return;
 
- // Запоминаем игрока в выбранной позиции
- squad[selectedSlot] = player;
+        const alreadySelected =
+            Object.values(squad).some(s => s.id === player.id) ||
+            bench.some(s => s.id === player.id);
 
- // Освобождаем слот выбора
- selectedSlot = null;
+        if (alreadySelected) return;
 
- // Обновляем футбольное поле
- renderPitch();
+        bench.push(player);
 
- // Показываем подтверждение
- document.getElementById("playersTitle").textContent = "Игрок выбран";
+        renderPitch();
 
- document.getElementById("playersList").innerHTML =
-  '<div class="empty-state">✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.</div>';
+        if (bench.length === 7) {
+            document.getElementById("playersTitle").textContent =
+                "Скамейка запасных готова!";
+
+            document.getElementById("playersList").innerHTML =
+                '<div class="empty-state">✓ Все 7 запасных выбраны! Теперь можно завершить состав.</div>';
+
+            return;
+        }
+
+        renderPlayers(null);
+        return;
+    }
+
+    // Режим выбора основных игроков
+    if (!selectedSlot) return;
+
+    const alreadySelected = Object.values(squad).some(
+        s => s.id === player.id
+    );
+
+    if (alreadySelected) return;
+
+    squad[selectedSlot] = player;
+    selectedSlot = null;
+
+    renderPitch();
+
+    // После выбора 11 основных начинаем выбирать запасных
+    if (Object.keys(squad).length === 11) {
+        benchMode = true;
+        renderPlayers(null);
+        return;
+    }
+
+    document.getElementById("playersTitle").textContent = "Игрок выбран";
+
+    document.getElementById("playersList").innerHTML =
+        '<div class="empty-state">✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.</div>';
 }
+
 
 
 function goBack(){
@@ -798,8 +894,17 @@ function goBack(){
 }
 
 
+
 async function finishSquad() {
-    if (Object.keys(squad).length !== 11) return;
+    if (Object.keys(squad).length !== 11) {
+        alert("Сначала выбери 11 основных игроков.");
+        return;
+    }
+
+    if (bench.length !== 7) {
+        alert("Сначала выбери всех 7 запасных.");
+        return;
+    }
 
     const formationRows = getPositions();
     const neighbors = new Map();
@@ -833,7 +938,6 @@ async function finishSquad() {
             const nearest = next.reduce((best, b) =>
                 Math.abs(a.x - b.x) < Math.abs(a.x - best.x) ? b : best
             );
-
             addNeighbor(a.key, nearest.key);
         });
 
@@ -841,7 +945,6 @@ async function finishSquad() {
             const nearest = current.reduce((best, a) =>
                 Math.abs(a.x - b.x) < Math.abs(b.x - best.x) ? a : best
             );
-
             addNeighbor(nearest.key, b.key);
         });
     }
@@ -890,6 +993,7 @@ async function finishSquad() {
             body: JSON.stringify({
                 draftId: sessionStorage.getItem("fcDraftId"),
                 squad: squad,
+                bench: bench,
                 formation: formation,
                 chemistryScore: chemistryScore
             })
@@ -902,11 +1006,9 @@ async function finishSquad() {
         }
 
         sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
-sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
-sessionStorage.setItem(
-    "fcDraftChemistryScore",
-    data.chemistryScore
-);
+        sessionStorage.setItem("fcDraftBench", JSON.stringify(bench));
+        sessionStorage.setItem("fcDraftChemistry", JSON.stringify(chemistry));
+        sessionStorage.setItem("fcDraftChemistryScore", data.chemistryScore);
 
         window.location.href = "/team";
 
@@ -915,6 +1017,7 @@ sessionStorage.setItem(
         console.error(error);
     }
 }
+
 
 
 function showToast(message){
