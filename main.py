@@ -46,106 +46,6 @@ def get_db_connection():
 
 
 def init_db():
-    @web_app.post("/api/auth")
-def api_auth():
-    body = request.get_json(silent=True) or {}
-    init_data = body.get("initData", "")
-
-    user = verify_telegram_data(init_data)
-    
-
-    if not user:
-        return jsonify({"error": "Ошибка авторизации Telegram"}), 401
-
-    telegram_id = int(user["id"])
-    session.clear()
-    session["telegram_id"] = telegram_id
-    username = user.get("username")
-
-    with get_db_connection() as con:
-        con.execute("""
-            INSERT INTO game_users (telegram_id, username)
-            VALUES (%s, %s)
-            ON CONFLICT (telegram_id)
-            DO UPDATE SET username = EXCLUDED.username
-        """, (telegram_id, username))
-
-        player = con.execute("""
-            SELECT coins, total_wins, total_matches
-            FROM game_users
-            WHERE telegram_id = %s
-        """, (telegram_id,)).fetchone()
-
-    return jsonify({
-        "success": True,
-        "coins": player[0],
-        "totalWins": player[1],
-        "totalMatches": player[2]
-    })
-    @web_app.post("/api/draft/start")
-@login_required
-def api_start_draft():
-    telegram_id = session.get("telegram_id")
-
-    with get_db_connection() as con:
-        con.execute("""
-            UPDATE draft_sessions
-            SET status = 'abandoned'
-            WHERE telegram_id = %s
-            AND status = 'active'
-        """, (telegram_id,))
-
-        draft = con.execute("""
-            INSERT INTO draft_sessions (telegram_id)
-            VALUES (%s)
-            RETURNING id
-        """, (telegram_id,)).fetchone()
-
-    return jsonify({
-        "success": True,
-        "draftId": draft[0]
-    })
-    @web_app.post("/api/draft/save-squad")
-@login_required
-def api_save_squad():
-    body = request.get_json(silent=True) or {}
-
-    draft_id = body.get("draftId")
-    squad = body.get("squad")
-    chemistry_score = body.get("chemistryScore")
-
-    if not draft_id or not isinstance(squad, dict) or len(squad) != 11:
-        return jsonify({"error": "Некорректный состав"}), 400
-
-    try:
-        chemistry_score = int(chemistry_score)
-        if not 0 <= chemistry_score <= 100:
-            raise ValueError()
-    except (TypeError, ValueError):
-        return jsonify({"error": "Некорректная сыгранность"}), 400
-
-    telegram_id = session.get("telegram_id")
-
-    with get_db_connection() as con:
-        result = con.execute("""
-            UPDATE draft_sessions
-            SET squad = %s,
-                chemistry_score = %s
-            WHERE id = %s
-              AND telegram_id = %s
-              AND status = 'active'
-            RETURNING id
-        """, (
-            json.dumps(squad),
-            chemistry_score,
-            draft_id,
-            telegram_id
-        )).fetchone()
-
-    if not result:
-        return jsonify({"error": "Активный драфт не найден"}), 404
-
-    return jsonify({"success": True})
     with get_db_connection() as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS game_users (
@@ -172,6 +72,175 @@ def api_save_squad():
             )
         """)
 
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS draft_matches (
+                id BIGSERIAL PRIMARY KEY,
+                draft_id BIGINT NOT NULL
+                    REFERENCES draft_sessions(id),
+                match_number INTEGER NOT NULL,
+                user_goals INTEGER NOT NULL,
+                opponent_goals INTEGER NOT NULL,
+                result TEXT NOT NULL,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                UNIQUE (draft_id, match_number)
+            )
+        """)
+
+
+@web_app.post("/api/auth")
+def api_auth():
+    body = request.get_json(silent=True) or {}
+    init_data = body.get("initData", "")
+
+    user = verify_telegram_data(init_data)
+
+    if not user:
+        return jsonify({"error": "Ошибка авторизации Telegram"}), 401
+
+    telegram_id = int(user["id"])
+
+    session.clear()
+    session["telegram_id"] = telegram_id
+
+    username = user.get("username")
+
+    with get_db_connection() as con:
+        con.execute("""
+            INSERT INTO game_users (telegram_id, username)
+            VALUES (%s, %s)
+            ON CONFLICT (telegram_id)
+            DO UPDATE SET username = EXCLUDED.username
+        """, (telegram_id, username))
+
+        player = con.execute("""
+            SELECT coins, total_wins, total_matches
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    return jsonify({
+        "success": True,
+        "coins": player[0],
+        "totalWins": player[1],
+        "totalMatches": player[2]
+    })
+
+
+@web_app.post("/api/draft/start")
+@login_required
+def api_start_draft():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        con.execute("""
+            UPDATE draft_sessions
+            SET status = 'abandoned'
+            WHERE telegram_id = %s
+              AND status = 'active'
+        """, (telegram_id,))
+
+        draft = con.execute("""
+            INSERT INTO draft_sessions (telegram_id)
+            VALUES (%s)
+            RETURNING id
+        """, (telegram_id,)).fetchone()
+
+    return jsonify({
+        "success": True,
+        "draftId": draft[0]
+    })
+
+
+@web_app.post("/api/draft/save-squad")
+@login_required
+def api_save_squad():
+    body = request.get_json(silent=True) or {}
+
+    draft_id = body.get("draftId")
+    squad = body.get("squad")
+    chemistry_score = body.get("chemistryScore")
+
+    if not draft_id or not isinstance(squad, dict) or len(squad) != 11:
+        return jsonify({"error": "Некорректный состав"}), 400
+
+    try:
+        draft_id = int(draft_id)
+        chemistry_score = int(chemistry_score)
+
+        if not 0 <= chemistry_score <= 100:
+            raise ValueError()
+
+    except (TypeError, ValueError):
+        return jsonify({"error": "Некорректные данные"}), 400
+
+    with open("players.json", "r", encoding="utf-8") as file:
+        player_data = json.load(file)
+
+    valid_players = {
+        player["id"]: player
+        for player in player_data["players"]
+    }
+
+    selected_ids = []
+
+    for selected_player in squad.values():
+        if not isinstance(selected_player, dict):
+            return jsonify({"error": "Некорректный игрок"}), 400
+
+        player_id = selected_player.get("id")
+
+        if not isinstance(player_id, str):
+            return jsonify({"error": "Некорректный ID игрока"}), 400
+
+        selected_ids.append(player_id)
+
+    if len(set(selected_ids)) != 11:
+        return jsonify({"error": "Игроки повторяются"}), 400
+
+    if any(player_id not in valid_players for player_id in selected_ids):
+        return jsonify({"error": "Неизвестный игрок"}), 400
+
+    for slot_key, selected_player in squad.items():
+        player_id = selected_player["id"]
+        position = slot_key.split("_")[0]
+        real_player = valid_players[player_id]
+
+        if position not in real_player["positions"]:
+            return jsonify({
+                "error": "Игрок не подходит для выбранной позиции"
+            }), 400
+
+        if (
+            selected_player.get("name") != real_player["name"]
+            or selected_player.get("rating") != real_player["rating"]
+        ):
+            return jsonify({
+                "error": "Данные игрока изменены"
+            }), 400
+
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        result = con.execute("""
+            UPDATE draft_sessions
+            SET squad = %s::jsonb,
+                chemistry_score = %s
+            WHERE id = %s
+              AND telegram_id = %s
+              AND status = 'active'
+            RETURNING id
+        """, (
+            json.dumps(squad),
+            chemistry_score,
+            draft_id,
+            telegram_id
+        )).fetchone()
+
+    if not result:
+        return jsonify({"error": "Активный драфт не найден"}), 404
+
+    return jsonify({"success": True})
+
 
 @web_app.get("/")
 def home():
@@ -193,17 +262,18 @@ def players_page():
     players = player_data["players"]
 
     return render_template("players.html", players=players)
-    
-    @web_app.get("/team")
-    @login_required
+
+
+@web_app.get("/team")
+@login_required
 def team_page():
     return render_template("team.html")
-    
+
+
 @web_app.get("/match")
 @login_required
 def match_page():
     return render_template("match.html")
-
 async def start(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE
