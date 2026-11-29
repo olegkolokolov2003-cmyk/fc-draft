@@ -245,10 +245,13 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
 }
     .nation-flag {
     display: inline-block;
-    font-size: 24px;
-    line-height: 1;
+    width: 28px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
     margin-top: 5px;
-    font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+    vertical-align: middle;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 </style>
 </head>
@@ -572,52 +575,56 @@ function selectSlot(key,position){
 
 function getNationFlag(nation) {
     const flags = {
-        france: "🇫🇷",
-        brazil: "🇧🇷",
-        england: "🏴",
-        norway: "🇳🇴",
-        egypt: "🇪🇬",
-        belgium: "🇧🇪",
-        spain: "🇪🇸",
-        netherlands: "🇳🇱",
-        morocco: "🇲🇦",
-        south_korea: "🇰🇷",
-        uruguay: "🇺🇾",
-        germany: "🇩🇪",
-        argentina: "🇦🇷",
-        portugal: "🇵🇹",
-        italy: "🇮🇹",
-        ivory_coast: "🇨🇮",
-        switzerland: "🇨🇭",
-        slovenia: "🇸🇮",
-        scotland: "🏴",
-        croatia: "🇭🇷",
-        algeria: "🇩🇿",
-        georgia: "🇬🇪",
-        colombia: "🇨🇴",
-        poland: "🇵🇱",
-        serbia: "🇷🇸",
-        nigeria: "🇳🇬",
-        cameroon: "🇨🇲",
-        costa_rica: "🇨🇷",
-        ecuador: "🇪🇨",
-        burkina_faso: "🇧🇫",
-        ukraine: "🇺🇦",
-        ghana: "🇬🇭",
-        denmark: "🇩🇰",
-        bosnia: "🇧🇦",
-        zambia: "🇿🇲",
-        jamaica: "🇯🇲",
-        usa: "🇺🇸",
-        japan: "🇯🇵",
-        turkey: "🇹🇷",
-        ireland: "🇮🇪",
-        canada: "🇨🇦",
-        guinea: "🇬🇳",
-        russia: "🇷🇺"
+        france: "fr",
+        brazil: "br",
+        england: "gb",
+        norway: "no",
+        egypt: "eg",
+        belgium: "be",
+        spain: "es",
+        netherlands: "nl",
+        morocco: "ma",
+        south_korea: "kr",
+        uruguay: "uy",
+        germany: "de",
+        argentina: "ar",
+        portugal: "pt",
+        italy: "it",
+        ivory_coast: "ci",
+        switzerland: "ch",
+        slovenia: "si",
+        scotland: "gb",
+        croatia: "hr",
+        algeria: "dz",
+        georgia: "ge",
+        colombia: "co",
+        poland: "pl",
+        serbia: "rs",
+        nigeria: "ng",
+        cameroon: "cm",
+        costa_rica: "cr",
+        ecuador: "ec",
+        burkina_faso: "bf",
+        ukraine: "ua",
+        ghana: "gh",
+        denmark: "dk",
+        bosnia: "ba",
+        zambia: "zm",
+        jamaica: "jm",
+        usa: "us",
+        japan: "jp",
+        turkey: "tr",
+        ireland: "ie",
+        canada: "ca",
+        guinea: "gn",
+        russia: "ru"
     };
 
-    return flags[nation] || "🌍";
+    const code = flags[nation];
+
+    if (!code) return "🌍";
+
+    return `<img class="nation-flag" src="https://flagcdn.com/w40/${code}.png" alt="${nation}">`;
 }
 function renderPlayers(position){
  document.getElementById("playersTitle").textContent = "Выбери игрока · "+position;
