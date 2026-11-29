@@ -8,8 +8,7 @@ import logging
 import hashlib
 import hmac
 import time
-from urllib.parse import parse_qsl
-from flask import Flask, render_template
+from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
     Application,
@@ -32,54 +31,39 @@ def get_db_connection():
 
 
 def init_db():
-    def verify_telegram_data(init_data):
-    if not init_data or not TOKEN:
-        return None
+    @web_app.post("/api/auth")
+def api_auth():
+    body = request.get_json(silent=True) or {}
+    init_data = body.get("initData", "")
 
-    try:
-        data = dict(parse_qsl(init_data))
-        received_hash = data.pop("hash", None)
+    user = verify_telegram_data(init_data)
 
-        if not received_hash:
-            return None
+    if not user:
+        return jsonify({"error": "Ошибка авторизации Telegram"}), 401
 
-        auth_date = int(data.get("auth_date", "0"))
+    telegram_id = int(user["id"])
+    username = user.get("username")
 
-        if time.time() - auth_date > 86400:
-            return None
+    with get_db_connection() as con:
+        con.execute("""
+            INSERT INTO game_users (telegram_id, username)
+            VALUES (%s, %s)
+            ON CONFLICT (telegram_id)
+            DO UPDATE SET username = EXCLUDED.username
+        """, (telegram_id, username))
 
-        data_check_string = "\n".join(
-            f"{key}={value}"
-            for key, value in sorted(data.items())
-        )
+        player = con.execute("""
+            SELECT coins, total_wins, total_matches
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
 
-        secret_key = hmac.new(
-            b"WebAppData",
-            TOKEN.encode(),
-            hashlib.sha256
-        ).digest()
-
-        calculated_hash = hmac.new(
-            secret_key,
-            data_check_string.encode(),
-            hashlib.sha256
-        ).hexdigest()
-
-        if not hmac.compare_digest(
-            calculated_hash,
-            received_hash
-        ):
-            return None
-
-        user = json.loads(data.get("user", "{}"))
-
-        if not user.get("id"):
-            return None
-
-        return user
-
-    except (ValueError, TypeError, json.JSONDecodeError):
-        return None
+    return jsonify({
+        "success": True,
+        "coins": player[0],
+        "totalWins": player[1],
+        "totalMatches": player[2]
+    })
     with get_db_connection() as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS game_users (
