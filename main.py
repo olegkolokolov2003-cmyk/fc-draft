@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import time
 import random
+import math
 
 from urllib.parse import parse_qsl
 from functools import wraps
@@ -49,7 +50,6 @@ CLUB_LEAGUES = {
     "villarreal": "laliga",
     "real_sociedad": "laliga",
     "celta_vigo": "laliga",
-
     "manchester_city": "premier",
     "liverpool": "premier",
     "arsenal": "premier",
@@ -63,7 +63,6 @@ CLUB_LEAGUES = {
     "west_ham": "premier",
     "brighton": "premier",
     "aston_villa": "premier",
-
     "napoli": "seriea",
     "ac_milan": "seriea",
     "juventus": "seriea",
@@ -72,31 +71,25 @@ CLUB_LEAGUES = {
     "como": "seriea",
     "roma": "seriea",
     "bologna": "seriea",
-
     "bayern_munich": "bundesliga",
     "borussia_dortmund": "bundesliga",
     "bayer_leverkusen": "bundesliga",
     "wolfsburg": "bundesliga",
     "hoffenheim": "bundesliga",
     "rb_leipzig": "bundesliga",
-
     "psg": "ligue1",
     "monaco": "ligue1",
     "marseille": "ligue1",
     "lyon": "ligue1",
-
     "al_hilal": "saudi",
     "al_ahli": "saudi",
     "al_nassr": "saudi",
     "al_ittihad": "saudi",
-
     "la_fc": "mls",
     "los_angeles_fc": "mls",
     "inter_miami": "mls",
-
     "galatasaray": "turkey",
     "fenerbahce": "turkey",
-
     "atletico_nacional": "colombia",
     "boca_juniors": "argentina",
     "newells_old_boys": "argentina",
@@ -109,7 +102,6 @@ CLUB_LEAGUES = {
     "leicester": "championship"
 }
 
-
 OPPONENTS = {
     1: {"name": "ACADEMY FC", "rating": 76},
     2: {"name": "UNITED FC", "rating": 78},
@@ -118,7 +110,6 @@ OPPONENTS = {
     5: {"name": "CHAMPIONS FC", "rating": 87}
 }
 
-
 MATCH_REWARDS = {
     1: 100,
     2: 150,
@@ -126,7 +117,6 @@ MATCH_REWARDS = {
     4: 250,
     5: 500
 }
-
 
 PACKS = {
     "bronze": {
@@ -152,6 +142,16 @@ PACKS = {
     }
 }
 
+DAILY_REWARDS = {
+    1: 100,
+    2: 125,
+    3: 150,
+    4: 175,
+    5: 200,
+    6: 250,
+    7: 500
+}
+
 
 web_app = Flask(__name__)
 
@@ -173,7 +173,6 @@ def login_required(view):
         if not session.get("telegram_id"):
             return redirect("/")
         return view(*args, **kwargs)
-
     return wrapped
 
 
@@ -323,7 +322,6 @@ def init_db():
             NOT NULL DEFAULT '[]'::jsonb
         """)
 
-        # Коллекция футболистов
         con.execute("""
             CREATE TABLE IF NOT EXISTS player_collection (
                 id BIGSERIAL PRIMARY KEY,
@@ -338,7 +336,6 @@ def init_db():
             )
         """)
 
-        # История открытия паков
         con.execute("""
             CREATE TABLE IF NOT EXISTS pack_openings (
                 id BIGSERIAL PRIMARY KEY,
@@ -357,6 +354,18 @@ def init_db():
             pack_openings_request_unique
             ON pack_openings (telegram_id, request_id)
             WHERE request_id IS NOT NULL
+        """)
+
+        # Ежедневные награды
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS daily_rewards (
+                telegram_id BIGINT PRIMARY KEY
+                    REFERENCES game_users(telegram_id),
+                last_claim_date DATE,
+                streak INTEGER NOT NULL DEFAULT 0,
+                total_claims INTEGER NOT NULL DEFAULT 0,
+                updated_at TIMESTAMPTZ DEFAULT NOW()
+            )
         """)
 
 
@@ -397,7 +406,7 @@ def public_player_data(player):
 # --------------------------------------------------
 
 def generate_goals(expected):
-    limit = __import__("math").exp(-expected)
+    limit = math.exp(-expected)
     probability = 1
     goals = 0
 
@@ -443,10 +452,8 @@ def generate_match_events(
 def generate_penalties():
     user_score = 0
     opponent_score = 0
-
     user_kicks = 0
     opponent_kicks = 0
-
     events = []
 
     for _ in range(5):
@@ -545,8 +552,7 @@ def simulate_match(user_rating, opponent_rating):
     events = []
 
     u, o, first_events = generate_match_events(
-        1,
-        45,
+        1, 45,
         user_expected / 2,
         opponent_expected / 2
     )
@@ -563,8 +569,7 @@ def simulate_match(user_rating, opponent_rating):
     })
 
     u, o, second_events = generate_match_events(
-        46,
-        90,
+        46, 90,
         user_expected / 2,
         opponent_expected / 2
     )
@@ -595,8 +600,7 @@ def simulate_match(user_rating, opponent_rating):
         })
 
         u, o, extra_events = generate_match_events(
-            91,
-            120,
+            91, 120,
             user_expected * 0.28,
             opponent_expected * 0.28
         )
@@ -686,6 +690,155 @@ def api_auth():
         "coins": player[0],
         "totalWins": player[1],
         "totalMatches": player[2]
+    })
+
+
+# --------------------------------------------------
+# ЕЖЕДНЕВНАЯ НАГРАДА
+# --------------------------------------------------
+
+@web_app.get("/api/daily-reward")
+@login_required
+def api_daily_reward():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        today, yesterday = con.execute("""
+            SELECT CURRENT_DATE, CURRENT_DATE - 1
+        """).fetchone()
+
+        reward_data = con.execute("""
+            SELECT last_claim_date, streak, total_claims
+            FROM daily_rewards
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+        account = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    if not account:
+        return jsonify({"error": "Игрок не найден"}), 404
+
+    last_date = reward_data[0] if reward_data else None
+    streak = reward_data[1] if reward_data else 0
+    total_claims = reward_data[2] if reward_data else 0
+
+    claimed_today = last_date == today
+
+    if claimed_today:
+        next_streak = streak % 7 + 1
+        reward_today = 0
+        display_streak = streak
+    elif last_date == yesterday:
+        next_streak = streak % 7 + 1
+        reward_today = DAILY_REWARDS[next_streak]
+        display_streak = streak
+    else:
+        next_streak = 1
+        reward_today = DAILY_REWARDS[1]
+        display_streak = 0
+
+    return jsonify({
+        "success": True,
+        "claimedToday": claimed_today,
+        "canClaim": not claimed_today,
+        "streak": display_streak,
+        "nextStreak": next_streak,
+        "reward": reward_today,
+        "nextReward": DAILY_REWARDS[next_streak],
+        "totalClaims": total_claims,
+        "coins": account[0],
+        "rewards": DAILY_REWARDS
+    })
+
+
+@web_app.post("/api/daily-reward/claim")
+@login_required
+def api_claim_daily_reward():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        # Блокировка аккаунта не позволяет двум параллельным
+        # запросам одновременно начислить награду.
+        account = con.execute("""
+            SELECT coins
+            FROM game_users
+            WHERE telegram_id = %s
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        if not account:
+            return jsonify({
+                "error": "Игрок не найден"
+            }), 404
+
+        con.execute("""
+            INSERT INTO daily_rewards (telegram_id)
+            VALUES (%s)
+            ON CONFLICT (telegram_id) DO NOTHING
+        """, (telegram_id,))
+
+        reward_data = con.execute("""
+            SELECT last_claim_date, streak, total_claims
+            FROM daily_rewards
+            WHERE telegram_id = %s
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        today, yesterday = con.execute("""
+            SELECT CURRENT_DATE, CURRENT_DATE - 1
+        """).fetchone()
+
+        last_date = reward_data[0]
+        old_streak = reward_data[1]
+        total_claims = reward_data[2]
+
+        if last_date == today:
+            return jsonify({
+                "success": True,
+                "alreadyClaimed": True,
+                "message": "Награда за сегодня уже получена",
+                "streak": old_streak,
+                "coins": account[0],
+                "totalClaims": total_claims
+            })
+
+        if last_date == yesterday:
+            streak = old_streak % 7 + 1
+        else:
+            streak = 1
+
+        reward = DAILY_REWARDS[streak]
+        new_balance = account[0] + reward
+
+        con.execute("""
+            UPDATE game_users
+            SET coins = %s
+            WHERE telegram_id = %s
+        """, (new_balance, telegram_id))
+
+        con.execute("""
+            UPDATE daily_rewards
+            SET last_claim_date = CURRENT_DATE,
+                streak = %s,
+                total_claims = total_claims + 1,
+                updated_at = NOW()
+            WHERE telegram_id = %s
+        """, (streak, telegram_id))
+
+    next_streak = streak % 7 + 1
+
+    return jsonify({
+        "success": True,
+        "alreadyClaimed": False,
+        "reward": reward,
+        "coins": new_balance,
+        "streak": streak,
+        "totalClaims": total_claims + 1,
+        "nextReward": DAILY_REWARDS[next_streak]
     })
 
 
@@ -807,9 +960,6 @@ def api_open_pack():
         }), 500
 
     with get_db_connection() as con:
-
-        # Блокировка строки игрока защищает баланс
-        # от одновременного открытия нескольких паков.
         account = con.execute("""
             SELECT coins
             FROM game_users
@@ -824,7 +974,6 @@ def api_open_pack():
 
         current_coins = account[0]
 
-        # Защита от повторного списания при повторном запросе.
         if request_id:
             previous = con.execute("""
                 SELECT pack_type, players
@@ -854,7 +1003,6 @@ def api_open_pack():
                 "required": pack["cost"]
             }), 400
 
-        # Три разных футболиста в одном паке.
         selected_players = random.sample(
             candidates,
             pack["count"]
@@ -873,7 +1021,6 @@ def api_open_pack():
             WHERE telegram_id = %s
         """, (new_balance, telegram_id))
 
-        # Добавляем карточки в коллекцию.
         for card in cards:
             con.execute("""
                 INSERT INTO player_collection (
@@ -1110,17 +1257,14 @@ def api_save_squad():
 
     try:
         draft_id = int(draft_id)
-
         if draft_id <= 0:
             raise ValueError()
-
     except (TypeError, ValueError):
         return jsonify({
             "error": "Некорректный ID драфта"
         }), 400
 
     formation_rows = formations[formation]
-
     expected_slots = set()
 
     for row_index, row in enumerate(formation_rows):
@@ -1193,8 +1337,7 @@ def api_save_squad():
                 "error": "Данные игрока изменены"
             }), 400
 
-        canonical_player = dict(real_player)
-        canonical_squad[slot_key] = canonical_player
+        canonical_squad[slot_key] = dict(real_player)
 
     bench_categories = [
         {"GK"},
@@ -1227,7 +1370,6 @@ def api_save_squad():
             }), 400
 
         selected_ids.append(player_id)
-
         real_player = valid_players[player_id]
 
         if not set(real_player["positions"]) & bench_categories[index]:
@@ -1243,8 +1385,7 @@ def api_save_squad():
                 "error": "Данные запасного изменены"
             }), 400
 
-        canonical_player = dict(real_player)
-        canonical_bench.append(canonical_player)
+        canonical_bench.append(dict(real_player))
 
     if len(set(selected_ids)) != 18:
         return jsonify({
@@ -1309,7 +1450,6 @@ def api_save_squad():
                     current_x[key] - next_x[other]
                 )
             )
-
             neighbors[key].add(nearest)
             neighbors[nearest].add(key)
 
@@ -1320,7 +1460,6 @@ def api_save_squad():
                     next_x[key] - current_x[other]
                 )
             )
-
             neighbors[key].add(nearest)
             neighbors[nearest].add(key)
 
@@ -1334,7 +1473,6 @@ def api_save_squad():
                 player,
                 canonical_squad[neighbor_key]
             )
-
             best_points = max(best_points, points)
 
         total_best_points += best_points
@@ -1476,7 +1614,6 @@ def api_play_match():
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
-
         draft = con.execute("""
             SELECT id, match_number, squad,
                    chemistry_score, reward_coins
@@ -1553,7 +1690,6 @@ def api_play_match():
             else:
                 new_status = "active"
                 next_match = match_number + 1
-
         else:
             result_name = "loss"
             reward = 0
@@ -1774,8 +1910,5 @@ if __name__ == "__main__":
     asyncio.run(run_bot())
 
 
-
-
-   
 
 
