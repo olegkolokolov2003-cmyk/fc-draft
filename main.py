@@ -105,6 +105,47 @@ def api_start_draft():
         "success": True,
         "draftId": draft[0]
     })
+    @web_app.post("/api/draft/save-squad")
+@login_required
+def api_save_squad():
+    body = request.get_json(silent=True) or {}
+
+    draft_id = body.get("draftId")
+    squad = body.get("squad")
+    chemistry_score = body.get("chemistryScore")
+
+    if not draft_id or not isinstance(squad, dict) or len(squad) != 11:
+        return jsonify({"error": "Некорректный состав"}), 400
+
+    try:
+        chemistry_score = int(chemistry_score)
+        if not 0 <= chemistry_score <= 100:
+            raise ValueError()
+    except (TypeError, ValueError):
+        return jsonify({"error": "Некорректная сыгранность"}), 400
+
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        result = con.execute("""
+            UPDATE draft_sessions
+            SET squad = %s,
+                chemistry_score = %s
+            WHERE id = %s
+              AND telegram_id = %s
+              AND status = 'active'
+            RETURNING id
+        """, (
+            json.dumps(squad),
+            chemistry_score,
+            draft_id,
+            telegram_id
+        )).fetchone()
+
+    if not result:
+        return jsonify({"error": "Активный драфт не найден"}), 404
+
+    return jsonify({"success": True})
     with get_db_connection() as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS game_users (
