@@ -22,10 +22,14 @@ web_app = Flask(__name__)
 @web_app.get("/")
 def home():
     return render_template("index.html")
+
+
 @web_app.get("/draft")
 def draft_page():
     return render_template("draft.html")
-    @web_app.get("/players")
+
+
+@web_app.get("/players")
 def players_page():
     return render_template("players.html")
 
