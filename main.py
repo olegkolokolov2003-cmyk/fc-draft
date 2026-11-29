@@ -2,6 +2,7 @@
 import os
 import json
 import asyncio
+import psycopg
 import threading
 import logging
 from flask import Flask, render_template
@@ -17,6 +18,41 @@ logging.basicConfig(level=logging.INFO)
 TOKEN = os.getenv("BOT_TOKEN")
 
 web_app = Flask(__name__)
+def get_db_connection():
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("Не задан DATABASE_URL")
+
+    return psycopg.connect(database_url, sslmode="require")
+
+
+def init_db():
+    with get_db_connection() as con:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS game_users (
+                telegram_id BIGINT PRIMARY KEY,
+                username TEXT,
+                coins INTEGER NOT NULL DEFAULT 0,
+                total_wins INTEGER NOT NULL DEFAULT 0,
+                total_matches INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        """)
+
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS draft_sessions (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT NOT NULL
+                    REFERENCES game_users(telegram_id),
+                status TEXT NOT NULL DEFAULT 'active',
+                match_number INTEGER NOT NULL DEFAULT 1,
+                squad JSONB NOT NULL DEFAULT '{}'::jsonb,
+                chemistry_score INTEGER NOT NULL DEFAULT 0,
+                reward_coins INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        """)
 
 
 @web_app.get("/")
@@ -111,6 +147,7 @@ def run_web():
 
 
 if __name__ == "__main__":
+        init_db()
     if not TOKEN:
         raise RuntimeError("Не задан BOT_TOKEN")
 
