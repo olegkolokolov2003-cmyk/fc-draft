@@ -635,6 +635,42 @@
 
     tg.ready();
     tg.expand();
+    let currentPlayer = null;
+
+async function authorizePlayer() {
+    try {
+        const response = await fetch("/api/auth", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                initData: tg.initData
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Ошибка авторизации");
+        }
+
+        currentPlayer = data;
+
+        const balance = document.getElementById("coinBalance");
+
+        if (balance) {
+            balance.textContent = data.coins;
+        }
+
+        console.log("FC DRAFT: игрок авторизован");
+    } catch (error) {
+        console.error("Ошибка авторизации:", error);
+        showMessage("Не удалось загрузить профиль. Открой игру через Telegram.");
+    }
+}
+
+authorizePlayer();
 
     function showMessage(message) {
         const toast = document.getElementById("toast");
