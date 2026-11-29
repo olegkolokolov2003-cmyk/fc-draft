@@ -203,6 +203,11 @@ def init_db():
                 created_at TIMESTAMPTZ DEFAULT NOW()
             )
         """)
+        con.execute("""
+            ALTER TABLE draft_sessions
+            ADD COLUMN IF NOT EXISTS bench JSONB
+            NOT NULL DEFAULT '[]'::jsonb
+        """)
 
         con.execute("""
             CREATE TABLE IF NOT EXISTS draft_matches (
@@ -285,15 +290,20 @@ def api_start_draft():
 
 @web_app.post("/api/draft/save-squad")
 @login_required
+
 def api_save_squad():
     body = request.get_json(silent=True) or {}
 
     draft_id = body.get("draftId")
     squad = body.get("squad")
+    bench = body.get("bench")
     formation = body.get("formation")
 
     if not isinstance(squad, dict) or len(squad) != 11:
-        return jsonify({"error": "Некорректный состав"}), 400
+        return jsonify({"error": "Некорректный основной состав"}), 400
+
+    if not isinstance(bench, list) or len(bench) != 7:
+        return jsonify({"error": "Нужно выбрать ровно 7 запасных"}), 400
 
     formations = {
         "4-3-3": [
@@ -336,14 +346,14 @@ def api_save_squad():
     formation_rows = formations[formation]
 
     expected_slots = set()
-
     for row_index, row in enumerate(formation_rows):
         for position_index, position in enumerate(row):
-            slot_key = f"{position}_{row_index}_{position_index}"
-            expected_slots.add(slot_key)
+            expected_slots.add(
+                f"{position}_{row_index}_{position_index}"
+            )
 
     if set(squad.keys()) != expected_slots:
-        return jsonify({"error": "Позиции состава не соответствуют схеме"}), 400
+        return jsonify({"error": "Позиции не соответствуют схеме"}), 400
 
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
@@ -353,6 +363,7 @@ def api_save_squad():
         for player in player_data["players"]
     }
 
+    # Проверяем основных игроков
     selected_ids = []
 
     for selected_player in squad.values():
@@ -367,7 +378,7 @@ def api_save_squad():
         selected_ids.append(player_id)
 
     if len(set(selected_ids)) != 11:
-        return jsonify({"error": "Игроки повторяются"}), 400
+        return jsonify({"error": "Игроки основного состава повторяются"}), 400
 
     if any(player_id not in valid_players for player_id in selected_ids):
         return jsonify({"error": "Неизвестный игрок"}), 400
@@ -380,102 +391,158 @@ def api_save_squad():
         real_player = valid_players[player_id]
 
         if position not in real_player["positions"]:
-            return jsonify({
-                "error": "Игрок не подходит для выбранной позиции"
-            }), 400
+            return jsonify({"error": "Игрок не подходит для позиции"}), 400
 
         if (
             selected_player.get("name") != real_player["name"]
             or selected_player.get("rating") != real_player["rating"]
         ):
-            return jsonify({
-                "error": "Данные игрока изменены"
-            }), 400
+            return jsonify({"error": "Данные игрока изменены"}), 400
 
         canonical_player = dict(real_player)
         canonical_player["league"] = CLUB_LEAGUES.get(
-            real_player["club"],
-            "other"
+            real_player["club"], "other"
         )
-
         canonical_squad[slot_key] = canonical_player
 
-    # Строим соседние связи по выбранной схеме
-    neighbors = {}
+    # Категории запасных
+    bench_categories = [
+        {"GK"},
+        {"LB", "RB", "CB", "LWB", "RWB"},
+        {"LB", "RB", "CB", "LWB", "RWB"},
+        {"CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"},
+        {"CDM", "CM", "CAM", "LM", "RM", "LAM", "RAM"},
+        {"ST", "CF", "LW", "RW", "LF", "RF"},
+        {"ST", "CF", "LW", "RW", "LF", "RF"}
+    ]
 
-    def add_neighbor(a, b):
-        neighbors.setdefault(a, set()).add(b)
-        neighbors.setdefault(b, set()).add(a)
+    canonical_bench = []
 
-    rows = []
+    for index, selected_player in enumerate(bench):
+        if not isinstance(selected_player, dict):
+            return jsonify({"error": "Некорректный запасной игрок"}), 400
 
+        player_id = selected_player.get("id")
+
+        if not isinstance(player_id, str) or player_id not in valid_players:
+            return jsonify({"error": "Неизвестный запасной игрок"}), 400
+
+        if player_id in selected_ids:
+            return jsonify({"error": "Запасной уже есть в основном составе"}), 400
+
+        selected_ids.append(player_id)
+
+        real_player = valid_players[player_id]
+
+        if not set(real_player["positions"]) & bench_categories[index]:
+            return jsonify({"error": "Запасной не подходит для своей категории"}), 400
+
+        if (
+            selected_player.get("name") != real_player["name"]
+            or selected_player.get("rating") != real_player["rating"]
+        ):
+            return jsonify({"error": "Данные запасного изменены"}), 400
+
+        canonical_player = dict(real_player)
+        canonical_player["league"] = CLUB_LEAGUES.get(
+            real_player["club"], "other"
+        )
+        canonical_bench.append(canonical_player)
+
+    if len(set(selected_ids)) != 18:
+        return jsonify({"error": "В составе есть повторяющиеся игроки"}), 400
+
+    # Рассчитываем сыгранность только для основных 11 игроков
+    def chemistry_points(a, b):
+        points = 0
+
+        if a.get("club") and a["club"] == b.get("club"):
+            points += 5
+
+        if a.get("nation") and a["nation"] == b.get("nation"):
+            points += 3
+
+        if a.get("league") and a["league"] == b.get("league"):
+            points += 2
+
+        return points
+
+    neighbors = {key: set() for key in canonical_squad}
+
+    # Связи внутри линий
     for row_index, row in enumerate(formation_rows):
-        current_row = []
+        for position_index in range(len(row) - 1):
+            a = f"{row[position_index]}_{row_index}_{position_index}"
+            b = f"{row[position_index + 1]}_{row_index}_{position_index + 1}"
 
-        for position_index, position in enumerate(row):
-            current_row.append({
-                "key": f"{position}_{row_index}_{position_index}",
-                "x": position_index - (len(row) - 1) / 2
-            })
+            neighbors[a].add(b)
+            neighbors[b].add(a)
 
-        rows.append(current_row)
+    # Связи между соседними линиями
+    for row_index in range(len(formation_rows) - 1):
+        current_row = formation_rows[row_index]
+        next_row = formation_rows[row_index + 1]
 
-    # Соседние позиции внутри линии
-    for row in rows:
-        for i in range(len(row) - 1):
-            add_neighbor(row[i]["key"], row[i + 1]["key"])
+        current_keys = [
+            f"{position}_{row_index}_{i}"
+            for i, position in enumerate(current_row)
+        ]
 
-    # Ближайшие позиции между соседними линиями
-    for row_index in range(len(rows) - 1):
-        current = rows[row_index]
-        next_row = rows[row_index + 1]
+        next_keys = [
+            f"{position}_{row_index + 1}_{i}"
+            for i, position in enumerate(next_row)
+        ]
 
-        for a in current:
+        current_x = {
+            key: i - (len(current_keys) - 1) / 2
+            for i, key in enumerate(current_keys)
+        }
+
+        next_x = {
+            key: i - (len(next_keys) - 1) / 2
+            for i, key in enumerate(next_keys)
+        }
+
+        for key in current_keys:
             nearest = min(
-                next_row,
-                key=lambda b: abs(a["x"] - b["x"])
+                next_keys,
+                key=lambda other: abs(current_x[key] - next_x[other])
             )
-            add_neighbor(a["key"], nearest["key"])
+            neighbors[key].add(nearest)
+            neighbors[nearest].add(key)
 
-        for b in next_row:
+        for key in next_keys:
             nearest = min(
-                current,
-                key=lambda a: abs(a["x"] - b["x"])
+                current_keys,
+                key=lambda other: abs(next_x[key] - current_x[other])
             )
-            add_neighbor(nearest["key"], b["key"])
+            neighbors[key].add(nearest)
+            neighbors[nearest].add(key)
 
-    # Рассчитываем лучшую связь каждого футболиста
     total_best_points = 0
 
-    for slot, player in canonical_squad.items():
+    for key, player in canonical_squad.items():
         best_points = 0
 
-        for neighbor_slot in neighbors.get(slot, set()):
-            neighbor = canonical_squad[neighbor_slot]
-
-            points = 0
-
-            if player["club"] == neighbor["club"]:
-                points += 5
-
-            if player["nation"] == neighbor["nation"]:
-                points += 3
-
-            if player["league"] == neighbor["league"]:
-                points += 2
-
+        for neighbor_key in neighbors[key]:
+            points = chemistry_points(
+                player,
+                canonical_squad[neighbor_key]
+            )
             best_points = max(best_points, points)
 
         total_best_points += best_points
 
     chemistry_score = int(total_best_points / 110 * 100 + 0.5)
 
+    # Сохраняем 11 основных и 7 запасных
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
         result = con.execute("""
             UPDATE draft_sessions
             SET squad = %s::jsonb,
+                bench = %s::jsonb,
                 chemistry_score = %s
             WHERE id = %s
               AND telegram_id = %s
@@ -483,6 +550,7 @@ def api_save_squad():
             RETURNING id
         """, (
             json.dumps(canonical_squad),
+            json.dumps(canonical_bench),
             chemistry_score,
             draft_id,
             telegram_id
@@ -495,6 +563,7 @@ def api_save_squad():
         "success": True,
         "chemistryScore": chemistry_score
     })
+
 
 @web_app.get("/")
 def home():
