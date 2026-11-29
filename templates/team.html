@@ -1,13 +1,254 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#090d18">
-    <title>FC DRAFT — Моя команда</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>FC DRAFT — Моя команда</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 22px 16px 40px;
+    background: #090d18;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.logo {
+    color: #f2ce83;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 4px;
+}
+
+h1 {
+    margin: 10px 0 5px;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    color: #8d99aa;
+    font-size: 12px;
+}
+
+.score-card {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #55472f;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+}
+
+.score-label {
+    color: #b8c0ce;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.score-value {
+    margin-top: 8px;
+    color: #f2ce83;
+    font-size: 38px;
+    font-weight: 900;
+}
+
+.score-track {
+    height: 8px;
+    margin-top: 14px;
+    background: #0c121c;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff5263, #ffd166, #45e69a);
+    border-radius: 10px;
+}
+
+.section-title {
+    margin: 24px 0 12px;
+    color: #f2ce83;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.squad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #354052;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #202a39, #141c28);
+}
+
+.rating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 48px;
+    border: 1px solid #806638;
+    border-radius: 9px;
+    background: #30291d;
+    color: #f2ce83;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.rating span {
+    margin-top: 3px;
+    font-size: 9px;
+}
+
+.player-info {
+    min-width: 0;
+}
+
+.player-info strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.player-info span {
+    display: block;
+    margin-top: 5px;
+    color: #9daabd;
+    font-size: 10px;
+}
+
+.match-button {
+    width: 100%;
+    margin-top: 26px;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f2ce83, #b88b43);
+    color: #17130c;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.empty {
+    padding: 25px;
+    border: 1px solid #354052;
+    border-radius: 12px;
+    color: #aab4c4;
+    text-align: center;
+    font-size: 13px;
+}
+</style>
 </head>
+
 <body>
-    <h1>МОЯ КОМАНДА</h1>
-    <p>Состав успешно собран!</p>
+<div class="container">
+
+    <header class="header">
+        <div class="logo">FC DRAFT</div>
+        <h1>МОЯ КОМАНДА</h1>
+        <div class="subtitle">Твой состав готов к испытанию</div>
+    </header>
+
+    <section class="score-card">
+        <div class="score-label">ОБЩАЯ СЫГРАННОСТЬ</div>
+        <div class="score-value" id="score">0 / 100</div>
+        <div class="score-track">
+            <div class="score-fill" id="scoreFill"></div>
+        </div>
+    </section>
+
+    <div class="section-title">ТВОИ 11 ФУТБОЛИСТОВ</div>
+
+    <section class="squad" id="squad"></section>
+
+    <button class="match-button" onclick="startMatch()">
+        ⚽ ПЕРЕЙТИ К МАТЧУ
+    </button>
+
+</div>
+
+<script>
+const squad = JSON.parse(
+    sessionStorage.getItem("fcDraftSquad") || "{}"
+);
+
+const score = Number(
+    sessionStorage.getItem("fcDraftChemistryScore") || 0
+);
+
+document.getElementById("score").textContent =
+    score + " / 100";
+
+document.getElementById("scoreFill").style.width =
+    score + "%";
+
+const squadElement = document.getElementById("squad");
+
+const players = Object.entries(squad).sort((a, b) => {
+    return a[0].localeCompare(b[0]);
+});
+
+if (players.length === 0) {
+    squadElement.innerHTML =
+        '<div class="empty">Состав пока не найден. Вернись к сборке команды.</div>';
+} else {
+    players.forEach(([slot, player]) => {
+        const position = slot.split("_")[0];
+
+        const card = document.createElement("div");
+        card.className = "player-card";
+
+        card.innerHTML = `
+            <div class="rating">
+                ${player.rating}
+                <span>${position}</span>
+            </div>
+            <div class="player-info">
+                <strong>${player.name}</strong>
+                <span>Футболист</span>
+            </div>
+        `;
+
+        squadElement.appendChild(card);
+    });
+}
+
+function startMatch() {
+    alert("Скоро здесь начнётся первый матч!");
+}
+</script>
 </body>
 </html>
