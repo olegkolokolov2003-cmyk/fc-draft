@@ -8,9 +8,11 @@ import logging
 import hashlib
 import hmac
 import time
+import random
 
 from urllib.parse import parse_qsl
 from functools import wraps
+
 from telegram import (
     Update,
     InlineKeyboardButton,
@@ -33,9 +35,11 @@ from flask import (
     redirect
 )
 
+
 logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.getenv("BOT_TOKEN")
+
 CLUB_LEAGUES = {
     "real_madrid": "laliga",
     "barcelona": "laliga",
@@ -58,6 +62,7 @@ CLUB_LEAGUES = {
     "wolves": "premier",
     "west_ham": "premier",
     "brighton": "premier",
+    "aston_villa": "premier",
 
     "napoli": "seriea",
     "ac_milan": "seriea",
@@ -82,6 +87,8 @@ CLUB_LEAGUES = {
 
     "al_hilal": "saudi",
     "al_ahli": "saudi",
+    "al_nassr": "saudi",
+    "al_ittihad": "saudi",
 
     "la_fc": "mls",
     "los_angeles_fc": "mls",
@@ -98,19 +105,58 @@ CLUB_LEAGUES = {
     "benfica": "portugal",
     "psv": "eredivisie",
     "dynamo_moscow": "russia",
-    "aston_villa": "premier",
-    "al_nassr": "saudi",
-    "al_ittihad": "saudi",
     "burnley": "championship",
     "leicester": "championship"
 }
+
+
+OPPONENTS = {
+    1: {
+        "name": "ACADEMY FC",
+        "rating": 76
+    },
+    2: {
+        "name": "UNITED FC",
+        "rating": 78
+    },
+    3: {
+        "name": "ROYAL FC",
+        "rating": 81
+    },
+    4: {
+        "name": "ELITE FC",
+        "rating": 84
+    },
+    5: {
+        "name": "CHAMPIONS FC",
+        "rating": 87
+    }
+}
+
+
+MATCH_REWARDS = {
+    1: 100,
+    2: 150,
+    3: 200,
+    4: 250,
+    5: 500
+}
+
+
 web_app = Flask(__name__)
+
 web_app.config.update(
     SECRET_KEY=os.getenv("FLASK_SECRET_KEY"),
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="None"
 )
+
+
+# --------------------------------------------------
+# АВТОРИЗАЦИЯ
+# --------------------------------------------------
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -168,6 +214,10 @@ def verify_telegram_data(init_data):
         return None
 
 
+# --------------------------------------------------
+# БАЗА ДАННЫХ
+# --------------------------------------------------
+
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
 
@@ -179,6 +229,7 @@ def get_db_connection():
 
 def init_db():
     with get_db_connection() as con:
+
         con.execute("""
             CREATE TABLE IF NOT EXISTS game_users (
                 telegram_id BIGINT PRIMARY KEY,
@@ -198,15 +249,24 @@ def init_db():
                 status TEXT NOT NULL DEFAULT 'active',
                 match_number INTEGER NOT NULL DEFAULT 1,
                 squad JSONB NOT NULL DEFAULT '{}'::jsonb,
+                bench JSONB NOT NULL DEFAULT '[]'::jsonb,
+                formation TEXT,
                 chemistry_score INTEGER NOT NULL DEFAULT 0,
                 reward_coins INTEGER NOT NULL DEFAULT 0,
                 created_at TIMESTAMPTZ DEFAULT NOW()
             )
         """)
+
+        # Миграции для существующей базы
         con.execute("""
             ALTER TABLE draft_sessions
             ADD COLUMN IF NOT EXISTS bench JSONB
             NOT NULL DEFAULT '[]'::jsonb
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_sessions
+            ADD COLUMN IF NOT EXISTS formation TEXT
         """)
 
         con.execute("""
@@ -223,6 +283,299 @@ def init_db():
             )
         """)
 
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS opponent_name TEXT
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS opponent_rating INTEGER
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS method TEXT
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS user_penalties INTEGER
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS opponent_penalties INTEGER
+        """)
+
+        con.execute("""
+            ALTER TABLE draft_matches
+            ADD COLUMN IF NOT EXISTS events JSONB
+            NOT NULL DEFAULT '[]'::jsonb
+        """)
+
+
+# --------------------------------------------------
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ МАТЧА
+# --------------------------------------------------
+
+def generate_goals(expected):
+    limit = __import__("math").exp(-expected)
+    probability = 1
+    goals = 0
+
+    while probability > limit:
+        goals += 1
+        probability *= random.random()
+
+    return goals - 1
+
+
+def generate_match_events(
+    start_minute,
+    end_minute,
+    user_expected,
+    opponent_expected
+):
+    events = []
+
+    user_goals = generate_goals(user_expected)
+    opponent_goals = generate_goals(opponent_expected)
+
+    for _ in range(user_goals):
+        events.append({
+            "minute": random.randint(start_minute, end_minute),
+            "team": "user",
+            "icon": "⚽",
+            "text": "ГОЛ! Твоя команда забивает!"
+        })
+
+    for _ in range(opponent_goals):
+        events.append({
+            "minute": random.randint(start_minute, end_minute),
+            "team": "opponent",
+            "icon": "⚽",
+            "text": "Гол соперника."
+        })
+
+    events.sort(key=lambda event: event["minute"])
+
+    return user_goals, opponent_goals, events
+
+
+def generate_penalties():
+    user_score = 0
+    opponent_score = 0
+
+    user_kicks = 0
+    opponent_kicks = 0
+
+    events = []
+
+    # Первые пять ударов
+    for _ in range(5):
+        user_scored = random.random() < 0.76
+        opponent_scored = random.random() < 0.76
+
+        user_kicks += 1
+        opponent_kicks += 1
+
+        if user_scored:
+            user_score += 1
+
+        if opponent_scored:
+            opponent_score += 1
+
+        events.append({
+            "minute": "П",
+            "team": "user",
+            "icon": "⚽" if user_scored else "❌",
+            "text": (
+                "Твоя команда забивает пенальти."
+                if user_scored
+                else "Твоя команда не забивает пенальти."
+            )
+        })
+
+        events.append({
+            "minute": "П",
+            "team": "opponent",
+            "icon": "⚽" if opponent_scored else "❌",
+            "text": (
+                "Соперник забивает пенальти."
+                if opponent_scored
+                else "Соперник не забивает пенальти."
+            )
+        })
+
+        remaining = 5 - user_kicks
+
+        if user_score > opponent_score + remaining:
+            break
+
+        if opponent_score > user_score + remaining:
+            break
+
+    # Дополнительные пары ударов
+    while user_score == opponent_score:
+        user_scored = random.random() < 0.76
+        opponent_scored = random.random() < 0.76
+
+        if user_scored:
+            user_score += 1
+
+        if opponent_scored:
+            opponent_score += 1
+
+        events.append({
+            "minute": "П",
+            "team": "user",
+            "icon": "⚽" if user_scored else "❌",
+            "text": (
+                "Точная реализация пенальти."
+                if user_scored
+                else "Промах с пенальти."
+            )
+        })
+
+        events.append({
+            "minute": "П",
+            "team": "opponent",
+            "icon": "⚽" if opponent_scored else "❌",
+            "text": (
+                "Соперник реализует пенальти."
+                if opponent_scored
+                else "Соперник промахивается."
+            )
+        })
+
+    return user_score, opponent_score, events
+
+
+def simulate_match(user_rating, opponent_rating):
+    difference = user_rating - opponent_rating
+
+    user_expected = max(
+        0.25,
+        min(2.8, 1.2 + difference * 0.045)
+    )
+
+    opponent_expected = max(
+        0.25,
+        min(2.8, 1.2 - difference * 0.045)
+    )
+
+    user_goals = 0
+    opponent_goals = 0
+    events = []
+
+    # Первый тайм
+    u, o, first_events = generate_match_events(
+        1,
+        45,
+        user_expected / 2,
+        opponent_expected / 2
+    )
+
+    user_goals += u
+    opponent_goals += o
+    events.extend(first_events)
+
+    events.append({
+        "minute": 45,
+        "team": "system",
+        "icon": "⏸️",
+        "text": "Перерыв. Команды отправляются в раздевалки."
+    })
+
+    # Второй тайм
+    u, o, second_events = generate_match_events(
+        46,
+        90,
+        user_expected / 2,
+        opponent_expected / 2
+    )
+
+    user_goals += u
+    opponent_goals += o
+    events.extend(second_events)
+
+    events.append({
+        "minute": 90,
+        "team": "system",
+        "icon": "⏱️",
+        "text": "Основное время завершено."
+    })
+
+    method = "regular"
+    user_penalties = None
+    opponent_penalties = None
+
+    # Дополнительное время
+    if user_goals == opponent_goals:
+        method = "extra"
+
+        events.append({
+            "minute": 90,
+            "team": "system",
+            "icon": "⏱️",
+            "text": "Назначено дополнительное время."
+        })
+
+        u, o, extra_events = generate_match_events(
+            91,
+            120,
+            user_expected * 0.28,
+            opponent_expected * 0.28
+        )
+
+        user_goals += u
+        opponent_goals += o
+        events.extend(extra_events)
+
+        events.append({
+            "minute": 120,
+            "team": "system",
+            "icon": "⏱️",
+            "text": "Дополнительное время завершено."
+        })
+
+    # Пенальти
+    if user_goals == opponent_goals:
+        method = "penalties"
+
+        events.append({
+            "minute": 120,
+            "team": "system",
+            "icon": "🥅",
+            "text": "Победителя определит серия пенальти."
+        })
+
+        user_penalties, opponent_penalties, penalty_events = (
+            generate_penalties()
+        )
+
+        events.extend(penalty_events)
+
+    if method == "penalties":
+        won = user_penalties > opponent_penalties
+    else:
+        won = user_goals > opponent_goals
+
+    return {
+        "userGoals": user_goals,
+        "opponentGoals": opponent_goals,
+        "userPenalties": user_penalties,
+        "opponentPenalties": opponent_penalties,
+        "method": method,
+        "won": won,
+        "events": events
+    }
+
+
+# --------------------------------------------------
+# АВТОРИЗАЦИЯ ИГРОКА
+# --------------------------------------------------
 
 @web_app.post("/api/auth")
 def api_auth():
@@ -232,7 +585,9 @@ def api_auth():
     user = verify_telegram_data(init_data)
 
     if not user:
-        return jsonify({"error": "Ошибка авторизации Telegram"}), 401
+        return jsonify({
+            "error": "Ошибка авторизации Telegram"
+        }), 401
 
     telegram_id = int(user["id"])
 
@@ -263,12 +618,17 @@ def api_auth():
     })
 
 
+# --------------------------------------------------
+# СОЗДАНИЕ НОВОГО ДРАФТА
+# --------------------------------------------------
+
 @web_app.post("/api/draft/start")
 @login_required
 def api_start_draft():
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
+
         con.execute("""
             UPDATE draft_sessions
             SET status = 'abandoned'
@@ -288,9 +648,12 @@ def api_start_draft():
     })
 
 
+# --------------------------------------------------
+# СОХРАНЕНИЕ СОСТАВА
+# --------------------------------------------------
+
 @web_app.post("/api/draft/save-squad")
 @login_required
-
 def api_save_squad():
     body = request.get_json(silent=True) or {}
 
@@ -300,10 +663,14 @@ def api_save_squad():
     formation = body.get("formation")
 
     if not isinstance(squad, dict) or len(squad) != 11:
-        return jsonify({"error": "Некорректный основной состав"}), 400
+        return jsonify({
+            "error": "Некорректный основной состав"
+        }), 400
 
     if not isinstance(bench, list) or len(bench) != 7:
-        return jsonify({"error": "Нужно выбрать ровно 7 запасных"}), 400
+        return jsonify({
+            "error": "Нужно выбрать ровно 7 запасных"
+        }), 400
 
     formations = {
         "4-3-3": [
@@ -334,18 +701,25 @@ def api_save_squad():
     }
 
     if formation not in formations:
-        return jsonify({"error": "Неизвестная схема"}), 400
+        return jsonify({
+            "error": "Неизвестная схема"
+        }), 400
 
     try:
         draft_id = int(draft_id)
+
         if draft_id <= 0:
             raise ValueError()
+
     except (TypeError, ValueError):
-        return jsonify({"error": "Некорректный ID драфта"}), 400
+        return jsonify({
+            "error": "Некорректный ID драфта"
+        }), 400
 
     formation_rows = formations[formation]
 
     expected_slots = set()
+
     for row_index, row in enumerate(formation_rows):
         for position_index, position in enumerate(row):
             expected_slots.add(
@@ -353,7 +727,9 @@ def api_save_squad():
             )
 
     if set(squad.keys()) != expected_slots:
-        return jsonify({"error": "Позиции не соответствуют схеме"}), 400
+        return jsonify({
+            "error": "Позиции не соответствуют схеме"
+        }), 400
 
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
@@ -363,25 +739,32 @@ def api_save_squad():
         for player in player_data["players"]
     }
 
-    # Проверяем основных игроков
     selected_ids = []
 
     for selected_player in squad.values():
         if not isinstance(selected_player, dict):
-            return jsonify({"error": "Некорректный игрок"}), 400
+            return jsonify({
+                "error": "Некорректный игрок"
+            }), 400
 
         player_id = selected_player.get("id")
 
         if not isinstance(player_id, str):
-            return jsonify({"error": "Некорректный ID игрока"}), 400
+            return jsonify({
+                "error": "Некорректный ID игрока"
+            }), 400
 
         selected_ids.append(player_id)
 
     if len(set(selected_ids)) != 11:
-        return jsonify({"error": "Игроки основного состава повторяются"}), 400
+        return jsonify({
+            "error": "Игроки основного состава повторяются"
+        }), 400
 
     if any(player_id not in valid_players for player_id in selected_ids):
-        return jsonify({"error": "Неизвестный игрок"}), 400
+        return jsonify({
+            "error": "Неизвестный игрок"
+        }), 400
 
     canonical_squad = {}
 
@@ -391,21 +774,26 @@ def api_save_squad():
         real_player = valid_players[player_id]
 
         if position not in real_player["positions"]:
-            return jsonify({"error": "Игрок не подходит для позиции"}), 400
+            return jsonify({
+                "error": "Игрок не подходит для позиции"
+            }), 400
 
         if (
             selected_player.get("name") != real_player["name"]
             or selected_player.get("rating") != real_player["rating"]
         ):
-            return jsonify({"error": "Данные игрока изменены"}), 400
+            return jsonify({
+                "error": "Данные игрока изменены"
+            }), 400
 
         canonical_player = dict(real_player)
         canonical_player["league"] = CLUB_LEAGUES.get(
-            real_player["club"], "other"
+            real_player["club"],
+            "other"
         )
+
         canonical_squad[slot_key] = canonical_player
 
-    # Категории запасных
     bench_categories = [
         {"GK"},
         {"LB", "RB", "CB", "LWB", "RWB"},
@@ -420,39 +808,52 @@ def api_save_squad():
 
     for index, selected_player in enumerate(bench):
         if not isinstance(selected_player, dict):
-            return jsonify({"error": "Некорректный запасной игрок"}), 400
+            return jsonify({
+                "error": "Некорректный запасной игрок"
+            }), 400
 
         player_id = selected_player.get("id")
 
         if not isinstance(player_id, str) or player_id not in valid_players:
-            return jsonify({"error": "Неизвестный запасной игрок"}), 400
+            return jsonify({
+                "error": "Неизвестный запасной игрок"
+            }), 400
 
         if player_id in selected_ids:
-            return jsonify({"error": "Запасной уже есть в основном составе"}), 400
+            return jsonify({
+                "error": "Запасной уже есть в основном составе"
+            }), 400
 
         selected_ids.append(player_id)
 
         real_player = valid_players[player_id]
 
         if not set(real_player["positions"]) & bench_categories[index]:
-            return jsonify({"error": "Запасной не подходит для своей категории"}), 400
+            return jsonify({
+                "error": "Запасной не подходит для своей категории"
+            }), 400
 
         if (
             selected_player.get("name") != real_player["name"]
             or selected_player.get("rating") != real_player["rating"]
         ):
-            return jsonify({"error": "Данные запасного изменены"}), 400
+            return jsonify({
+                "error": "Данные запасного изменены"
+            }), 400
 
         canonical_player = dict(real_player)
         canonical_player["league"] = CLUB_LEAGUES.get(
-            real_player["club"], "other"
+            real_player["club"],
+            "other"
         )
+
         canonical_bench.append(canonical_player)
 
     if len(set(selected_ids)) != 18:
-        return jsonify({"error": "В составе есть повторяющиеся игроки"}), 400
+        return jsonify({
+            "error": "В составе есть повторяющиеся игроки"
+        }), 400
 
-    # Рассчитываем сыгранность только для основных 11 игроков
     def chemistry_points(a, b):
         points = 0
 
@@ -467,7 +868,10 @@ def api_save_squad():
 
         return points
 
-    neighbors = {key: set() for key in canonical_squad}
+    neighbors = {
+        key: set()
+        for key in canonical_squad
+    }
 
     # Связи внутри линий
     for row_index, row in enumerate(formation_rows):
@@ -478,7 +882,7 @@ def api_save_squad():
             neighbors[a].add(b)
             neighbors[b].add(a)
 
-    # Связи между соседними линиями
+    # Связи между линиями
     for row_index in range(len(formation_rows) - 1):
         current_row = formation_rows[row_index]
         next_row = formation_rows[row_index + 1]
@@ -506,16 +910,22 @@ def api_save_squad():
         for key in current_keys:
             nearest = min(
                 next_keys,
-                key=lambda other: abs(current_x[key] - next_x[other])
+                key=lambda other: abs(
+                    current_x[key] - next_x[other]
+                )
             )
+
             neighbors[key].add(nearest)
             neighbors[nearest].add(key)
 
         for key in next_keys:
             nearest = min(
                 current_keys,
-                key=lambda other: abs(next_x[key] - current_x[other])
+                key=lambda other: abs(
+                    next_x[key] - current_x[other]
+                )
             )
+
             neighbors[key].add(nearest)
             neighbors[nearest].add(key)
 
@@ -529,13 +939,15 @@ def api_save_squad():
                 player,
                 canonical_squad[neighbor_key]
             )
+
             best_points = max(best_points, points)
 
         total_best_points += best_points
 
-    chemistry_score = int(total_best_points / 110 * 100 + 0.5)
+    chemistry_score = int(
+        total_best_points / 110 * 100 + 0.5
+    )
 
-    # Сохраняем 11 основных и 7 запасных
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
@@ -543,6 +955,7 @@ def api_save_squad():
             UPDATE draft_sessions
             SET squad = %s::jsonb,
                 bench = %s::jsonb,
+                formation = %s,
                 chemistry_score = %s
             WHERE id = %s
               AND telegram_id = %s
@@ -551,19 +964,292 @@ def api_save_squad():
         """, (
             json.dumps(canonical_squad),
             json.dumps(canonical_bench),
+            formation,
             chemistry_score,
             draft_id,
             telegram_id
         )).fetchone()
 
     if not result:
-        return jsonify({"error": "Активный драфт не найден"}), 404
+        return jsonify({
+            "error": "Активный драфт не найден"
+        }), 404
 
     return jsonify({
         "success": True,
         "chemistryScore": chemistry_score
     })
 
+
+# --------------------------------------------------
+# ИНФОРМАЦИЯ О ТЕКУЩЕМ МАТЧЕ
+# --------------------------------------------------
+
+@web_app.get("/api/match/state")
+@login_required
+def api_match_state():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+        draft = con.execute("""
+            SELECT id, status, match_number, squad,
+                   chemistry_score, reward_coins
+            FROM draft_sessions
+            WHERE telegram_id = %s
+              AND status = 'active'
+            ORDER BY id DESC
+            LIMIT 1
+        """, (telegram_id,)).fetchone()
+
+        if not draft:
+            return jsonify({
+                "error": "Активный драфт не найден"
+            }), 404
+
+        draft_id = draft[0]
+        match_number = draft[2]
+
+        if not draft[3] or len(draft[3]) != 11:
+            return jsonify({
+                "error": "Сначала сохрани основной состав"
+            }), 400
+
+        opponent = OPPONENTS.get(match_number)
+
+        if not opponent:
+            return jsonify({
+                "error": "Все матчи серии завершены"
+            }), 400
+
+        matches = con.execute("""
+            SELECT match_number, opponent_name,
+                   opponent_rating, user_goals,
+                   opponent_goals, result, method,
+                   user_penalties, opponent_penalties
+            FROM draft_matches
+            WHERE draft_id = %s
+            ORDER BY match_number
+        """, (draft_id,)).fetchall()
+
+    players = list(draft[3].values())
+
+    average_rating = (
+        sum(int(player.get("rating", 0)) for player in players) / len(players)
+        if players else 0
+    )
+
+    team_rating = round(
+        average_rating * 0.8 + draft[4] * 0.2
+    )
+
+    history = []
+
+    for match in matches:
+        history.append({
+            "matchNumber": match[0],
+            "opponent": match[1],
+            "opponentRating": match[2],
+            "userGoals": match[3],
+            "opponentGoals": match[4],
+            "result": match[5],
+            "method": match[6],
+            "userPenalties": match[7],
+            "opponentPenalties": match[8]
+        })
+
+    return jsonify({
+        "success": True,
+        "draftId": draft_id,
+        "status": draft[1],
+        "matchNumber": match_number,
+        "totalMatches": 5,
+        "userRating": team_rating,
+        "chemistryScore": draft[4],
+        "opponent": opponent,
+        "rewardCoins": draft[5],
+        "history": history
+    })
+
+
+# --------------------------------------------------
+# ПРОВЕДЕНИЕ МАТЧА И СОХРАНЕНИЕ РЕЗУЛЬТАТА
+# --------------------------------------------------
+
+@web_app.post("/api/match/play")
+@login_required
+def api_play_match():
+    telegram_id = session.get("telegram_id")
+
+    with get_db_connection() as con:
+
+        # Блокируем драфт на время расчёта,
+        # чтобы нельзя было провести один матч дважды.
+        draft = con.execute("""
+            SELECT id, match_number, squad,
+                   chemistry_score, reward_coins
+            FROM draft_sessions
+            WHERE telegram_id = %s
+              AND status = 'active'
+            ORDER BY id DESC
+            LIMIT 1
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        if not draft:
+            return jsonify({
+                "error": "Активный драфт не найден"
+            }), 404
+
+        draft_id = draft[0]
+        match_number = draft[1]
+        squad = draft[2]
+        chemistry_score = draft[3]
+
+        if not squad or len(squad) != 11:
+            return jsonify({
+                "error": "Сначала сохрани состав из 11 игроков"
+            }), 400
+
+        opponent = OPPONENTS.get(match_number)
+
+        if not opponent:
+            return jsonify({
+                "error": "Все матчи серии уже завершены"
+            }), 400
+
+        existing = con.execute("""
+            SELECT id
+            FROM draft_matches
+            WHERE draft_id = %s
+              AND match_number = %s
+        """, (draft_id, match_number)).fetchone()
+
+        if existing:
+            return jsonify({
+                "error": "Этот матч уже сыгран"
+            }), 409
+
+        players = list(squad.values())
+
+        average_rating = (
+            sum(
+                int(player.get("rating", 0))
+                for player in players
+            ) / len(players)
+        )
+
+        user_rating = round(
+            average_rating * 0.8 + chemistry_score * 0.2
+        )
+
+        result = simulate_match(
+            user_rating,
+            opponent["rating"]
+        )
+
+        won = result["won"]
+
+        if won:
+            result_name = "win"
+            reward = MATCH_REWARDS[match_number]
+            new_reward_total = draft[4] + reward
+
+            if match_number == 5:
+                new_status = "completed"
+                next_match = 5
+            else:
+                new_status = "active"
+                next_match = match_number + 1
+
+        else:
+            result_name = "loss"
+            reward = 0
+            new_reward_total = draft[4]
+            new_status = "lost"
+            next_match = match_number
+
+        # Сохраняем результат матча
+        con.execute("""
+            INSERT INTO draft_matches (
+                draft_id,
+                match_number,
+                user_goals,
+                opponent_goals,
+                result,
+                opponent_name,
+                opponent_rating,
+                method,
+                user_penalties,
+                opponent_penalties,
+                events
+            )
+            VALUES (
+                %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s, %s::jsonb
+            )
+        """, (
+            draft_id,
+            match_number,
+            result["userGoals"],
+            result["opponentGoals"],
+            result_name,
+            opponent["name"],
+            opponent["rating"],
+            result["method"],
+            result["userPenalties"],
+            result["opponentPenalties"],
+            json.dumps(result["events"], ensure_ascii=False)
+        ))
+
+        # Обновляем состояние серии
+        con.execute("""
+            UPDATE draft_sessions
+            SET status = %s,
+                match_number = %s,
+                reward_coins = %s
+            WHERE id = %s
+        """, (
+            new_status,
+            next_match,
+            new_reward_total,
+            draft_id
+        ))
+
+        # Обновляем монеты и статистику игрока
+        con.execute("""
+            UPDATE game_users
+            SET coins = coins + %s,
+                total_wins = total_wins + %s,
+                total_matches = total_matches + 1
+            WHERE telegram_id = %s
+        """, (
+            reward,
+            1 if won else 0,
+            telegram_id
+        ))
+
+    return jsonify({
+        "success": True,
+        "matchNumber": match_number,
+        "opponent": opponent,
+        "userRating": user_rating,
+        "userGoals": result["userGoals"],
+        "opponentGoals": result["opponentGoals"],
+        "method": result["method"],
+        "userPenalties": result["userPenalties"],
+        "opponentPenalties": result["opponentPenalties"],
+        "won": won,
+        "reward": reward,
+        "totalReward": new_reward_total,
+        "nextMatch": next_match,
+        "draftStatus": new_status,
+        "events": result["events"]
+    })
+
+
+# --------------------------------------------------
+# СТРАНИЦЫ
+# --------------------------------------------------
 
 @web_app.get("/")
 def home():
@@ -590,7 +1276,10 @@ def players_page():
             "other"
         )
 
-    return render_template("players.html", players=players)
+    return render_template(
+        "players.html",
+        players=players
+    )
 
 
 @web_app.get("/team")
@@ -603,6 +1292,12 @@ def team_page():
 @login_required
 def match_page():
     return render_template("match.html")
+
+
+# --------------------------------------------------
+# TELEGRAM-БОТ
+# --------------------------------------------------
+
 async def start(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE
@@ -627,8 +1322,6 @@ async def start(
         "Нажми кнопку ниже, чтобы войти в игру.",
         reply_markup=reply_markup
     )
-
-    
 
 
 async def run_bot():
@@ -656,6 +1349,10 @@ async def run_bot():
         await application.shutdown()
 
 
+# --------------------------------------------------
+# ЗАПУСК ПРИЛОЖЕНИЯ
+# --------------------------------------------------
+
 def run_web():
     port = int(os.environ.get("PORT", 10000))
 
@@ -671,9 +1368,17 @@ if __name__ == "__main__":
 
     init_db()
 
-    web_thread = threading.Thread(target=run_web, daemon=True)
+    web_thread = threading.Thread(
+        target=run_web,
+        daemon=True
+    )
+
     web_thread.start()
 
     asyncio.run(run_bot())
+
+
+
+   
 
 
