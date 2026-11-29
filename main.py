@@ -8,7 +8,7 @@ import logging
 import hashlib
 import hmac
 import time
-from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify
+from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify, session
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
     Application,
@@ -21,6 +21,12 @@ logging.basicConfig(level=logging.INFO)
 TOKEN = os.getenv("BOT_TOKEN")
 
 web_app = Flask(__name__)
+web_app.config.update(
+    SECRET_KEY=os.getenv("FLASK_SECRET_KEY"),
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="None"
+)
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
 
