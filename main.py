@@ -1,5 +1,6 @@
 
 import os
+import asyncio
 import threading
 import logging
 
@@ -34,7 +35,7 @@ async def start(
     )
 
 
-def run_bot():
+async def run_bot():
     application = (
         Application.builder()
         .token(TOKEN)
@@ -45,7 +46,18 @@ def run_bot():
         CommandHandler("start", start)
     )
 
-    application.run_polling()
+    await application.initialize()
+    await application.updater.start_polling()
+    await application.start()
+
+    logging.info("FC DRAFT Telegram bot is running!")
+
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await application.updater.stop()
+        await application.stop()
+        await application.shutdown()
 
 
 def run_web():
@@ -67,6 +79,6 @@ if __name__ == "__main__":
     )
     web_thread.start()
 
-    run_bot()
+    asyncio.run(run_bot())
 
 
