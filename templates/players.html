@@ -253,6 +253,93 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     vertical-align: middle;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
+    /* BENCH SECTION */
+
+.bench-section {
+    margin-top: 22px;
+    padding: 16px;
+    background: linear-gradient(145deg, #151d2b, #0d1420);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px;
+}
+
+.bench-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.bench-title {
+    color: #e7bd69;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.bench-counter {
+    color: #ffffff;
+    background: rgba(231,189,105,0.13);
+    border: 1px solid rgba(231,189,105,0.3);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.bench-players {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.bench-empty {
+    grid-column: 1 / -1;
+    padding: 20px 10px;
+    text-align: center;
+    color: #8290a3;
+    font-size: 12px;
+}
+
+.bench-card {
+    min-width: 0;
+    padding: 10px 5px;
+    text-align: center;
+    background: linear-gradient(160deg, #27364b, #182333);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+}
+
+.bench-card .bench-rating {
+    color: #e7bd69;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.bench-card .bench-position {
+    color: #91a2b8;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.bench-card .bench-name {
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+
+.bench-card .nation-flag {
+    display: block;
+    margin: 6px auto 0;
+}
+
+@media (max-width: 380px) {
+    .bench-players {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 </style>
 </head>
 <body>
@@ -289,6 +376,18 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
 
 <div class="rows" id="pitchRows"></div>
 <div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
+</section>
+ <section class="bench-section">
+    <div class="bench-header">
+        <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
+        <div class="bench-counter" id="benchCounter">0 / 7</div>
+    </div>
+
+    <div class="bench-players" id="benchPlayers">
+        <div class="bench-empty">
+            Здесь появятся твои запасные игроки
+        </div>
+    </div>
 </section>
 
 <div class="section" id="playersTitle">Выбери вратаря</div>
@@ -485,6 +584,36 @@ function renderPitch(){
 
   rows.appendChild(row);
  });
+    // Отображение лавки запасных
+const benchContainer = document.getElementById("benchPlayers");
+const benchCounter = document.getElementById("benchCounter");
+
+if (benchContainer && benchCounter) {
+    benchCounter.textContent = bench.length + " / 7";
+
+    if (bench.length === 0) {
+        benchContainer.innerHTML = `
+            <div class="bench-empty">
+                Здесь появятся твои запасные игроки
+            </div>
+        `;
+    } else {
+        benchContainer.innerHTML = bench.map((player, index) => {
+            const slot = benchPositions[index];
+
+            return `
+                <div class="bench-card">
+                    <div class="bench-rating">${player.rating}</div>
+                    <div class="bench-position">
+                        ${slot ? slot.type : ""}
+                    </div>
+                    <div class="bench-name">${player.name}</div>
+                    ${getNationFlag(player.nation)}
+                </div>
+            `;
+        }).join("");
+    }
+}
 
  function getChemistryColor(a, b) {
     let points = 0;
