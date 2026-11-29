@@ -1,10 +1,9 @@
 
 import os
-import asyncio
 import threading
 import logging
 
-from flask import Flask
+from flask import Flask, render_template
 from telegram import Update
 from telegram.ext import (
     Application,
@@ -21,7 +20,7 @@ web_app = Flask(__name__)
 
 @web_app.get("/")
 def home():
-    return "FC DRAFT server is running!"
+    return render_template("index.html")
 
 
 async def start(
@@ -36,9 +35,6 @@ async def start(
 
 
 def run_bot():
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-
     application = (
         Application.builder()
         .token(TOKEN)
@@ -52,19 +48,25 @@ def run_bot():
     application.run_polling()
 
 
-if __name__ == "__main__":
-    if not TOKEN:
-        raise RuntimeError("Не задан BOT_TOKEN")
-
-    bot_thread = threading.Thread(
-        target=run_bot,
-        daemon=True
-    )
-    bot_thread.start()
-
+def run_web():
     port = int(os.environ.get("PORT", 10000))
 
     web_app.run(
         host="0.0.0.0",
         port=port
     )
+
+
+if __name__ == "__main__":
+    if not TOKEN:
+        raise RuntimeError("Не задан BOT_TOKEN")
+
+    web_thread = threading.Thread(
+        target=run_web,
+        daemon=True
+    )
+    web_thread.start()
+
+    run_bot()
+
+
