@@ -179,9 +179,85 @@ h1 {
 </div>
 
 <script>
+const squad = JSON.parse(
+    sessionStorage.getItem("fcDraftSquad") || "{}"
+);
+
+const chemistry = Number(
+    sessionStorage.getItem("fcDraftChemistryScore") || 0
+);
+
+const players = Object.values(squad);
+
+const averageRating = players.length
+    ? players.reduce((sum, player) => sum + player.rating, 0) / players.length
+    : 0;
+
+const userTeamRating = Math.round(
+    averageRating * 0.8 + chemistry * 0.2
+);
+
+const opponentRating = 76;
+
+document.getElementById("userRating").textContent =
+    userTeamRating;
+
+document.getElementById("opponentRating").textContent =
+    opponentRating;
+
 function playMatch() {
-    document.getElementById("matchStatus").textContent =
-        "Система матча скоро будет подключена.";
+    const button = document.getElementById("playButton");
+
+    if (button.disabled) return;
+
+    button.disabled = true;
+    button.textContent = "МАТЧ ЗАВЕРШЁН";
+
+    // Разница в силе команд влияет на ожидаемые голы
+    const difference = userTeamRating - opponentRating;
+
+    const userExpectedGoals = Math.max(
+        0.25,
+        Math.min(2.8, 1.2 + difference * 0.045)
+    );
+
+    const opponentExpectedGoals = Math.max(
+        0.25,
+        Math.min(2.8, 1.2 - difference * 0.045)
+    );
+
+    // Генерация случайного количества голов
+    function generateGoals(expected) {
+        const limit = Math.exp(-expected);
+        let probability = 1;
+        let goals = 0;
+
+        do {
+            goals++;
+            probability *= Math.random();
+        } while (probability > limit);
+
+        return goals - 1;
+    }
+
+    const userGoals = generateGoals(userExpectedGoals);
+    const opponentGoals = generateGoals(opponentExpectedGoals);
+
+    document.getElementById("score").textContent =
+        userGoals + " : " + opponentGoals;
+
+    const status = document.getElementById("matchStatus");
+
+    if (userGoals > opponentGoals) {
+        status.textContent =
+            "🏆 ПОБЕДА! Твоя команда выиграла первый матч!";
+    } else if (userGoals < opponentGoals) {
+        status.textContent =
+            "Поражение. Текущая серия драфта завершена.";
+    } else {
+        status.textContent =
+            "Ничья! Матч завершился без победителя.";
+    }
 }
 </script>
 
