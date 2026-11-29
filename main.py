@@ -509,8 +509,6 @@ def draft_page():
 
 @web_app.get("/players")
 @login_required
-def @web_app.get("/players")
-@login_required
 def players_page():
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
