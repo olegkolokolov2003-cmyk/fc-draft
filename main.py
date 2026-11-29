@@ -1,9 +1,9 @@
 
 import os
+import json
 import asyncio
 import threading
 import logging
-
 from flask import Flask, render_template
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
@@ -31,7 +31,12 @@ def draft_page():
 
 @web_app.get("/players")
 def players_page():
-    return render_template("players.html")
+    with open("players.json", "r", encoding="utf-8") as file:
+        player_data = json.load(file)
+
+    players = player_data["players"]
+
+    return render_template("players.html", players=players)
 
 
 async def start(
