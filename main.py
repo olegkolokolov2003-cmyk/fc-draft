@@ -8,13 +8,17 @@ import logging
 import hashlib
 import hmac
 import time
-from urllib.parse import parse_qslfrom flask import Flask, render_template, request, jsonify, session, redirect
+
+from urllib.parse import parse_qsl
 from functools import wraps
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    ContextTypes,
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    jsonify,
+    session,
+    redirect
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +40,51 @@ def login_required(view):
         return view(*args, **kwargs)
 
     return wrapped
+    def verify_telegram_data(init_data):
+    if not init_data or not TOKEN:
+        return None
+
+    try:
+        data = dict(parse_qsl(init_data))
+        received_hash = data.pop("hash", None)
+
+        if not received_hash:
+            return None
+
+        auth_date = int(data.get("auth_date", "0"))
+
+        if auth_date > time.time() + 30 or time.time() - auth_date > 86400:
+            return None
+
+        data_check_string = "\n".join(
+            f"{key}={value}"
+            for key, value in sorted(data.items())
+        )
+
+        secret_key = hmac.new(
+            b"WebAppData",
+            TOKEN.encode(),
+            hashlib.sha256
+        ).digest()
+
+        calculated_hash = hmac.new(
+            secret_key,
+            data_check_string.encode(),
+            hashlib.sha256
+        ).hexdigest()
+
+        if not hmac.compare_digest(calculated_hash, received_hash):
+            return None
+
+        user = json.loads(data.get("user", "{}"))
+
+        if not user.get("id"):
+            return None
+
+        return user
+
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return None
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
 
