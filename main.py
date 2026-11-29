@@ -25,6 +25,9 @@ def home():
 @web_app.get("/draft")
 def draft_page():
     return render_template("draft.html")
+    @web_app.get("/players")
+def players_page():
+    return render_template("players.html")
 
 
 async def start(
