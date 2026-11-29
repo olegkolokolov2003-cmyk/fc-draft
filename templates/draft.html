@@ -108,9 +108,27 @@ function goHome(){
     window.location.href = "/";
 }
 
-function continueDraft(){
+async function continueDraft(){
     sessionStorage.setItem("fcDraftFormation", selectedFormation);
-    window.location.href = "/players";
+
+    try {
+        const response = await fetch("/api/draft/start", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Не удалось начать драфт");
+        }
+
+        sessionStorage.setItem("fcDraftId", data.draftId);
+        window.location.href = "/players";
+
+    } catch (error) {
+        alert("Не удалось начать драфт. Попробуй открыть игру через Telegram.");
+        console.error(error);
+    }
 }
 </script>
 </body>
