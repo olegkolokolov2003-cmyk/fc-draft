@@ -98,6 +98,11 @@ CLUB_LEAGUES = {
     "benfica": "portugal",
     "psv": "eredivisie",
     "dynamo_moscow": "russia"
+    "aston_villa": "premier",
+    "al_nassr": "saudi",
+    "al_ittihad": "saudi",
+    "burnley": "championship",
+    "leicester": "championship"
 }
 web_app = Flask(__name__)
 web_app.config.update(
@@ -382,11 +387,19 @@ def draft_page():
 
 @web_app.get("/players")
 @login_required
+def @web_app.get("/players")
+@login_required
 def players_page():
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
 
     players = player_data["players"]
+
+    for player in players:
+        player["league"] = CLUB_LEAGUES.get(
+            player["club"],
+            "other"
+        )
 
     return render_template("players.html", players=players)
 
