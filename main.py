@@ -290,20 +290,60 @@ def api_save_squad():
 
     draft_id = body.get("draftId")
     squad = body.get("squad")
-    chemistry_score = body.get("chemistryScore")
+    formation = body.get("formation")
 
-    if not draft_id or not isinstance(squad, dict) or len(squad) != 11:
+    if not isinstance(squad, dict) or len(squad) != 11:
         return jsonify({"error": "Некорректный состав"}), 400
+
+    formations = {
+        "4-3-3": [
+            ["LW", "ST", "RW"],
+            ["CM", "CM", "CM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "4-4-2": [
+            ["ST", "ST"],
+            ["LM", "CM", "CM", "RM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "4-2-3-1": [
+            ["ST"],
+            ["LAM", "CAM", "RAM"],
+            ["CDM", "CDM"],
+            ["LB", "CB", "CB", "RB"],
+            ["GK"]
+        ],
+        "3-5-2": [
+            ["ST", "ST"],
+            ["LM", "CM", "CAM", "CM", "RM"],
+            ["CB", "CB", "CB"],
+            ["GK"]
+        ]
+    }
+
+    if formation not in formations:
+        return jsonify({"error": "Неизвестная схема"}), 400
 
     try:
         draft_id = int(draft_id)
-        chemistry_score = int(chemistry_score)
-
-        if not 0 <= chemistry_score <= 100:
+        if draft_id <= 0:
             raise ValueError()
-
     except (TypeError, ValueError):
-        return jsonify({"error": "Некорректные данные"}), 400
+        return jsonify({"error": "Некорректный ID драфта"}), 400
+
+    formation_rows = formations[formation]
+
+    expected_slots = set()
+
+    for row_index, row in enumerate(formation_rows):
+        for position_index, position in enumerate(row):
+            slot_key = f"{position}_{row_index}_{position_index}"
+            expected_slots.add(slot_key)
+
+    if set(squad.keys()) != expected_slots:
+        return jsonify({"error": "Позиции состава не соответствуют схеме"}), 400
 
     with open("players.json", "r", encoding="utf-8") as file:
         player_data = json.load(file)
@@ -332,6 +372,8 @@ def api_save_squad():
     if any(player_id not in valid_players for player_id in selected_ids):
         return jsonify({"error": "Неизвестный игрок"}), 400
 
+    canonical_squad = {}
+
     for slot_key, selected_player in squad.items():
         player_id = selected_player["id"]
         position = slot_key.split("_")[0]
@@ -350,6 +392,84 @@ def api_save_squad():
                 "error": "Данные игрока изменены"
             }), 400
 
+        canonical_player = dict(real_player)
+        canonical_player["league"] = CLUB_LEAGUES.get(
+            real_player["club"],
+            "other"
+        )
+
+        canonical_squad[slot_key] = canonical_player
+
+    # Строим соседние связи по выбранной схеме
+    neighbors = {}
+
+    def add_neighbor(a, b):
+        neighbors.setdefault(a, set()).add(b)
+        neighbors.setdefault(b, set()).add(a)
+
+    rows = []
+
+    for row_index, row in enumerate(formation_rows):
+        current_row = []
+
+        for position_index, position in enumerate(row):
+            current_row.append({
+                "key": f"{position}_{row_index}_{position_index}",
+                "x": position_index - (len(row) - 1) / 2
+            })
+
+        rows.append(current_row)
+
+    # Соседние позиции внутри линии
+    for row in rows:
+        for i in range(len(row) - 1):
+            add_neighbor(row[i]["key"], row[i + 1]["key"])
+
+    # Ближайшие позиции между соседними линиями
+    for row_index in range(len(rows) - 1):
+        current = rows[row_index]
+        next_row = rows[row_index + 1]
+
+        for a in current:
+            nearest = min(
+                next_row,
+                key=lambda b: abs(a["x"] - b["x"])
+            )
+            add_neighbor(a["key"], nearest["key"])
+
+        for b in next_row:
+            nearest = min(
+                current,
+                key=lambda a: abs(a["x"] - b["x"])
+            )
+            add_neighbor(nearest["key"], b["key"])
+
+    # Рассчитываем лучшую связь каждого футболиста
+    total_best_points = 0
+
+    for slot, player in canonical_squad.items():
+        best_points = 0
+
+        for neighbor_slot in neighbors.get(slot, set()):
+            neighbor = canonical_squad[neighbor_slot]
+
+            points = 0
+
+            if player["club"] == neighbor["club"]:
+                points += 5
+
+            if player["nation"] == neighbor["nation"]:
+                points += 3
+
+            if player["league"] == neighbor["league"]:
+                points += 2
+
+            best_points = max(best_points, points)
+
+        total_best_points += best_points
+
+    chemistry_score = int(total_best_points / 110 * 100 + 0.5)
+
     telegram_id = session.get("telegram_id")
 
     with get_db_connection() as con:
@@ -362,7 +482,7 @@ def api_save_squad():
               AND status = 'active'
             RETURNING id
         """, (
-            json.dumps(squad),
+            json.dumps(canonical_squad),
             chemistry_score,
             draft_id,
             telegram_id
@@ -371,8 +491,10 @@ def api_save_squad():
     if not result:
         return jsonify({"error": "Активный драфт не найден"}), 404
 
-    return jsonify({"success": True})
-
+    return jsonify({
+        "success": True,
+        "chemistryScore": chemistry_score
+    })
 
 @web_app.get("/")
 def home():
