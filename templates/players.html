@@ -4,222 +4,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#090b10">
-<title>FC DRAFT — Состав</title>
+<meta name="theme-color" content="#090d12">
+<title>FC DRAFT — Сборка состава</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+:root {
+    --bg: #090d12;
+    --panel: #121a23;
+    --panel2: #182330;
+    --line: rgba(255,255,255,.09);
+    --muted: #8c9aaa;
+    --gold: #e8bd70;
+    --gold2: #f7d99d;
+    --green: #43df9a;
+    --red: #ff6371;
+    --yellow: #ffd16e;
 }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 body {
     margin: 0;
-    padding: 18px 14px 35px;
-    background: #090b10;
-    color: #f5f6f8;
+    padding: 18px 14px 40px;
+    background:
+        radial-gradient(ellipse at 50% -15%, rgba(55,83,105,.22), transparent 48%),
+        var(--bg);
+    color: #f5f7fa;
     font-family: Manrope, sans-serif;
 }
 
-.app {
-    max-width: 500px;
-    margin: auto;
-}
+button { font: inherit; }
+.app { max-width: 520px; margin: auto; }
 
 .top {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    justify-content: space-between;
+    margin-bottom: 25px;
 }
 
 .back {
-    border: 1px solid #29313d;
-    background: #151b24;
-    color: white;
-    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     padding: 10px 14px;
-    font-weight: 700;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #151e28;
+    color: #e8edf3;
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
 }
 
 .step {
+    color: var(--gold);
     font-size: 10px;
-    color: #e7bd68;
-    font-weight: 800;
-    letter-spacing: 1.5px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 7px;
 }
 
 h1 {
+    margin: 0;
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 35px;
-    line-height: 1;
-    margin: 0 0 8px;
+    font-size: clamp(39px, 10vw, 49px);
+    line-height: .94;
+    letter-spacing: -.5px;
     text-transform: uppercase;
 }
 
 .subtitle {
-    font-size: 11px;
-    color: #929bad;
-    line-height: 1.6;
-    margin: 0 0 20px;
+    margin: 11px 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    max-width: 390px;
 }
 
-/* PROGRESS */
+.progress-wrap { margin-bottom: 17px; }
 
 .progress {
     height: 5px;
-    background: #202733;
-    border-radius: 10px;
     overflow: hidden;
-    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #202b37;
 }
 
 .progress-fill {
     height: 100%;
     width: 0;
-    background: #e7bd68;
-    transition: .2s;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #b58a45, var(--gold2));
+    box-shadow: 0 0 12px rgba(232,189,112,.35);
+    transition: width .3s ease;
 }
 
 .progress-text {
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
-    color: #929bad;
-    margin-bottom: 18px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
-/* LIVE TEAM STATISTICS */
+.progress-text strong { color: #f3d49a; }
 
-.live-stats {
+.stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 11px;
 }
 
-.live-stat {
-    min-width: 0;
-    padding: 13px;
-    background: linear-gradient(145deg, #202a39, #141c28);
-    border: 1px solid #55472f;
-    border-radius: 13px;
+.stat {
+    position: relative;
+    overflow: hidden;
+    padding: 14px 15px;
+    border: 1px solid rgba(232,189,112,.17);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #1c2937, #121b26);
 }
 
-.live-stat-label {
-    color: #b8c0ce;
+.stat:after {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    right: -25px;
+    bottom: -35px;
+    border-radius: 50%;
+    background: rgba(232,189,112,.07);
+}
+
+.stat-label {
+    color: #aeb9c7;
     font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .8px;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
-.live-stat-value {
-    margin-top: 7px;
-    color: #f2ce83;
+.stat-value {
+    margin-top: 6px;
+    color: var(--gold2);
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 27px;
+    font-size: 32px;
     font-weight: 900;
     line-height: 1;
 }
 
-.live-stat-caption {
+.stat-caption {
     margin-top: 5px;
-    color: #8290a3;
+    color: #8190a1;
     font-size: 9px;
 }
 
-/* CHEMISTRY */
-
-.chemistry-panel {
-    width: 100%;
-    margin: 0 auto 18px;
-    padding: 14px 16px;
-    background: linear-gradient(145deg, #202a39, #141c28);
-    border: 1px solid #55472f;
-    border-radius: 13px;
+.chemistry {
+    padding: 14px 15px;
+    margin-bottom: 17px;
+    border: 1px solid rgba(232,189,112,.16);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #1a2633, #111923);
 }
 
-.chemistry-header {
+.chemistry-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
 }
 
-.chemistry-header span {
-    color: #b8c0ce;
+.chemistry-head span {
+    color: #b7c1ce;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: 1px;
 }
 
-.chemistry-header strong {
-    color: #f2ce83;
-    font-size: 18px;
-    font-weight: 900;
+.chemistry-head strong {
+    color: var(--gold2);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
 }
 
-.chemistry-progress {
-    width: 100%;
+.chemistry-track {
     height: 7px;
     overflow: hidden;
-    background: #0c121c;
-    border-radius: 10px;
+    border-radius: 20px;
+    background: #0a1119;
 }
 
-.chemistry-progress-fill {
-    width: 0%;
+.chemistry-fill {
+    width: 0;
     height: 100%;
-    background: linear-gradient(90deg, #ff5263, #ffd166, #45e69a);
-    border-radius: 10px;
-    transition: width .4s ease;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--red), var(--yellow), var(--green));
+    transition: width .35s ease;
 }
 
-/* PITCH */
+/* FOOTBALL PITCH */
+
+.pitch-shell {
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 21px;
+    background: linear-gradient(145deg, #18232d, #101820);
+    box-shadow: 0 18px 45px rgba(0,0,0,.25);
+}
 
 .pitch {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    background: linear-gradient(145deg, #17432f, #0e2b20);
-    border: 1px solid #467353;
-    border-radius: 15px;
-    padding: 18px 8px;
-    min-height: 450px;
+    min-height: 475px;
+    padding: 22px 7px 18px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.025) 0,
+            rgba(255,255,255,.025) 48px,
+            transparent 48px,
+            transparent 96px
+        ),
+        linear-gradient(160deg, #17603d, #10452f 48%, #0d3828);
 }
 
 .pitch:before {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 10px;
-    border: 1px solid #ffffff35;
-    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.32);
+    border-radius: 7px;
     pointer-events: none;
 }
 
 .pitch:after {
     content: "";
     position: absolute;
+    z-index: -1;
     left: 10px;
     right: 10px;
     top: 50%;
-    border-top: 1px solid #ffffff35;
+    border-top: 1px solid rgba(255,255,255,.27);
     pointer-events: none;
 }
 
 .center-circle {
     position: absolute;
-    width: 85px;
-    height: 85px;
-    border: 1px solid #ffffff35;
+    z-index: -1;
+    width: 100px;
+    height: 100px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    border: 1px solid rgba(255,255,255,.28);
     border-radius: 50%;
-    left: calc(50% - 42px);
-    top: calc(50% - 42px);
     pointer-events: none;
 }
+
+.penalty {
+    position: absolute;
+    z-index: -1;
+    left: 25%;
+    width: 50%;
+    height: 48px;
+    border: 1px solid rgba(255,255,255,.25);
+    pointer-events: none;
+}
+
+.penalty.top { top: 10px; border-top: 0; }
+.penalty.bottom { bottom: 10px; border-bottom: 0; }
+
+.goal {
+    position: absolute;
+    z-index: -1;
+    left: 39%;
+    width: 22%;
+    height: 15px;
+    border: 1px solid rgba(255,255,255,.25);
+    pointer-events: none;
+}
+
+.goal.top { top: 10px; border-top: 0; }
+.goal.bottom { bottom: 10px; border-bottom: 0; }
 
 .rows {
     position: relative;
@@ -228,513 +310,490 @@ h1 {
     flex-direction: column;
     justify-content: space-between;
     min-height: 410px;
-    gap: 12px;
+    gap: 11px;
 }
 
 .line {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 7px;
+    gap: clamp(4px, 1.5vw, 9px);
 }
 
-/* PLAYER SLOTS */
-
 .slot {
-    width: 64px;
-    min-height: 91px;
-    border: 1px dashed #ffffff70;
-    border-radius: 9px;
-    background: #071b13aa;
-    color: white;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 5px 2px;
+    flex: 0 1 66px;
+    width: 66px;
+    min-width: 0;
+    min-height: 91px;
+    padding: 6px 3px;
+    border: 1px dashed rgba(255,255,255,.56);
+    border-radius: 11px;
+    background: rgba(5,22,15,.62);
+    color: white;
     cursor: pointer;
-    transition: .2s;
+    transition: transform .18s, border-color .18s, background .18s, box-shadow .18s;
 }
 
-.slot:active {
-    transform: scale(.96);
+.slot:active { transform: scale(.96); }
+
+.slot.selected,
+.slot.swap-target {
+    border: 1px solid var(--gold2);
+    background: rgba(95,69,29,.92);
+    box-shadow: 0 0 0 2px rgba(247,217,157,.13), 0 0 18px rgba(247,217,157,.25);
 }
 
-.slot.selected {
-    border: 2px solid #f2ce83;
-    box-shadow: 0 0 15px rgba(242,206,131,.3);
-    background: #493a1b;
-}
+.slot.swap-target { animation: pulse 1.4s infinite; }
 
 .slot.filled {
-    background: linear-gradient(145deg, #332b1c, #1d2430);
-    border: 1px solid #b89451;
-    box-shadow: 0 0 12px rgba(218,177,97,.12);
+    border: 1px solid rgba(239,200,125,.9);
+    background: linear-gradient(155deg, #3b3526, #18232d);
+    box-shadow: 0 5px 13px rgba(0,0,0,.2);
 }
 
 .slot .pos {
+    color: #f4d28e;
     font-size: 9px;
-    color: #e7bd68;
     font-weight: 900;
+    letter-spacing: .4px;
 }
 
 .slot .rating {
+    margin-top: 3px;
+    color: #ffe4a9;
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 23px;
+    font-size: 25px;
     font-weight: 900;
     line-height: 1;
-    color: #f2ce83;
-    margin-top: 3px;
 }
 
 .slot .name {
-    font-size: 8px;
-    text-align: center;
-    line-height: 1.2;
-    max-width: 60px;
-    overflow-wrap: anywhere;
-    margin-top: 3px;
+    max-width: 61px;
+    margin-top: 4px;
+    overflow: hidden;
     color: #fff;
+    font-size: 8px;
     font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .slot .empty {
-    font-size: 23px;
-    color: #d4d8d2;
-}
-
-.slot .nation-flag {
-    width: 19px;
-    height: 13px;
-    margin-top: 4px;
+    color: rgba(255,255,255,.85);
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1;
+    margin-top: 5px;
 }
 
 .pitch-label {
     position: relative;
     z-index: 2;
-    text-align: center;
-    color: #ffffff55;
-    font-size: 9px;
+    margin-top: 13px;
+    color: rgba(255,255,255,.53);
+    font-size: 8px;
+    font-weight: 900;
     letter-spacing: 2px;
-    margin-top: 8px;
+    text-align: center;
 }
-
-/* CHEMISTRY LINES */
 
 .chemistry-lines {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
-    z-index: 1;
     pointer-events: none;
-    overflow: visible;
 }
 
 .chemistry-lines line {
-    stroke-width: 3;
+    stroke-width: 2.5;
     stroke-linecap: round;
     opacity: .95;
     filter: drop-shadow(0 0 3px currentColor);
-    transition: opacity .25s ease;
 }
 
-.chemistry-lines .green {
-    stroke: #45e69a;
-    color: #45e69a;
-}
-
-.chemistry-lines .yellow {
-    stroke: #ffd166;
-    color: #ffd166;
-}
-
-.chemistry-lines .red {
-    stroke: #ff5263;
-    color: #ff5263;
-}
+.chemistry-lines .green { stroke: var(--green); color: var(--green); }
+.chemistry-lines .yellow { stroke: var(--yellow); color: var(--yellow); }
+.chemistry-lines .red { stroke: var(--red); color: var(--red); }
 
 /* FLAGS */
 
 .nation-flag {
     display: block;
-    width: 25px;
-    height: 17px;
-    object-fit: cover;
+    width: 23px;
+    height: 15px;
+    margin: 5px auto 0;
     border-radius: 3px;
-    margin: 4px auto 0;
-    vertical-align: middle;
-    box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    object-fit: cover;
+    box-shadow: 0 2px 5px rgba(0,0,0,.35);
 }
 
 .nation-unknown {
     display: block;
-    font-size: 15px;
-    margin-top: 3px;
+    margin-top: 4px;
+    font-size: 14px;
 }
 
 /* BENCH */
 
-.bench-section {
-    margin-top: 22px;
+.bench {
+    margin-top: 17px;
     padding: 16px;
-    background: linear-gradient(145deg, #151d2b, #0d1420);
-    border: 1px solid rgba(255,255,255,.09);
+    border: 1px solid var(--line);
     border-radius: 18px;
+    background: linear-gradient(145deg, #192431, #111923);
 }
 
-.bench-header {
+.bench-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 15px;
+    gap: 10px;
+    margin-bottom: 13px;
 }
 
 .bench-title {
-    color: #e7bd69;
-    font-size: 13px;
+    color: var(--gold);
+    font-size: 12px;
     font-weight: 900;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px;
 }
 
 .bench-counter {
-    color: #fff;
-    background: rgba(231,189,105,.13);
-    border: 1px solid rgba(231,189,105,.3);
-    border-radius: 20px;
     padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 800;
+    border: 1px solid rgba(232,189,112,.25);
+    border-radius: 20px;
+    background: rgba(232,189,112,.1);
+    color: var(--gold2);
+    font-size: 11px;
+    font-weight: 900;
 }
 
 .bench-players {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 8px;
 }
 
 .bench-empty {
-    grid-column: 1 / -1;
-    padding: 20px 10px;
+    grid-column: 1/-1;
+    padding: 19px 10px;
+    border: 1px dashed rgba(255,255,255,.12);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 11px;
     text-align: center;
-    color: #8290a3;
-    font-size: 12px;
 }
 
 .bench-card {
     min-width: 0;
-    padding: 10px 5px;
-    text-align: center;
-    background: linear-gradient(160deg, #27364b, #182333);
-    border: 1px solid rgba(255,255,255,.1);
+    padding: 10px 4px;
+    border: 1px solid rgba(255,255,255,.09);
     border-radius: 12px;
+    background: linear-gradient(160deg, #26384a, #172331);
+    text-align: center;
     cursor: pointer;
-    transition: .2s ease;
+    transition: .18s;
 }
 
 .bench-card.bench-selected {
-    border: 2px solid #e7bd69;
-    background: linear-gradient(160deg, #59482b, #27364b);
-    box-shadow: 0 0 14px rgba(231,189,105,.3);
-    transform: translateY(-3px);
+    border-color: var(--gold);
+    background: linear-gradient(160deg, #51432b, #26384a);
+    box-shadow: 0 0 0 2px rgba(232,189,112,.12);
+    transform: translateY(-2px);
 }
 
-.bench-card .bench-rating {
-    color: #e7bd69;
+.bench-rating {
+    color: var(--gold2);
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 25px;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.bench-position {
+    margin-top: 4px;
+    color: #9aacc0;
+    font-size: 9px;
     font-weight: 900;
 }
 
-.bench-card .bench-position {
-    color: #91a2b8;
-    font-size: 10px;
-    margin-top: 3px;
-}
-
-.bench-card .bench-name {
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
+.bench-name {
     margin-top: 7px;
-    overflow-wrap: anywhere;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
     line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
-.bench-card .nation-flag {
-    display: block;
-    margin: 6px auto 0;
+/* PLAYER PICKER */
+
+.picker-head {
+    margin: 24px 0 11px;
 }
 
-/* PLAYER SELECTION */
+.picker-kicker {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    margin-bottom: 4px;
+}
 
 .section {
+    margin: 0;
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 23px;
-    font-weight: 800;
-    margin: 23px 0 12px;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.picker-hint {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
 }
 
 .players {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
 }
 
 .player {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     width: 100%;
     min-width: 0;
-    min-height: 82px;
-    padding: 11px;
-    background: linear-gradient(145deg, #202a39, #141c28);
-    border: 1px solid #354052;
-    border-radius: 12px;
+    min-height: 83px;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #202d3b, #141e29);
     color: white;
     text-align: left;
     cursor: pointer;
-    transition: .2s;
+    transition: transform .16s, border-color .16s, background .16s;
 }
 
 .player:active {
     transform: scale(.97);
-    border-color: #e4bd70;
-}
-
-.player:disabled {
-    opacity: .35;
-    cursor: not-allowed;
+    border-color: var(--gold);
 }
 
 .card-rating {
-    width: 43px;
-    height: 57px;
-    flex-shrink: 0;
-    border: 1px solid #cba85d;
-    border-radius: 7px;
-    background: linear-gradient(145deg, #8b713a, #302819);
     display: flex;
+    flex: 0 0 43px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #fff0c4;
+    height: 59px;
+    border: 1px solid rgba(238,197,120,.7);
+    border-radius: 8px;
+    background: linear-gradient(145deg, #9c8048, #45351e);
+    color: #fff0c8;
+    box-shadow: inset 0 1px rgba(255,255,255,.15);
 }
 
 .card-rating strong {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 23px;
+    font-size: 25px;
     line-height: 1;
 }
 
 .card-rating span {
+    margin-top: 4px;
     font-size: 8px;
     font-weight: 900;
-    margin-top: 4px;
 }
 
-.player-info {
-    min-width: 0;
-}
+.player-info { min-width: 0; }
 
 .player-info strong {
     display: block;
-    font-size: 11px;
-    white-space: nowrap;
     overflow: hidden;
+    color: #f5f7fa;
+    font-size: 10px;
+    font-weight: 800;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .player-info .nation-flag {
-    width: 22px;
-    height: 15px;
-    margin: 5px 0 0;
+    width: 21px;
+    height: 14px;
+    margin: 6px 0 0;
 }
 
 .empty-state {
-    grid-column: 1 / -1;
-    color: #929bad;
+    grid-column: 1/-1;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #151f2a;
+    color: #b5c0cd;
     font-size: 11px;
+    line-height: 1.6;
     text-align: center;
-    padding: 20px;
-    background: #151c27;
-    border-radius: 12px;
 }
 
-/* SWAP */
-
-.slot.swap-target {
-    border: 2px solid rgba(231,189,105,.8);
-    box-shadow: 0 0 12px rgba(231,189,105,.25);
-    cursor: pointer;
-    animation: swapPulse 1.5s infinite;
-}
-
-@keyframes swapPulse {
-    0%, 100% {
-        box-shadow: 0 0 5px rgba(231,189,105,.2);
-    }
-    50% {
-        box-shadow: 0 0 15px rgba(231,189,105,.55);
-    }
-}
-
-/* BUTTONS */
+/* FOOTER ACTION */
 
 .confirm {
     width: 100%;
-    margin-top: 22px;
-    padding: 16px;
-    border: 0;
-    border-radius: 10px;
-    background: linear-gradient(100deg, #d9ad57, #f2d18a);
-    color: #17150f;
+    margin-top: 19px;
+    padding: 17px 15px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 13px;
+    background: linear-gradient(100deg, #c99c50, #f2d596);
+    color: #19150e;
+    font-size: 12px;
     font-weight: 900;
     letter-spacing: 1px;
-    font-size: 12px;
+    box-shadow: 0 8px 24px rgba(191,145,65,.16);
     cursor: pointer;
+    transition: .2s;
 }
 
 .confirm:disabled {
-    opacity: .4;
+    opacity: .38;
+    box-shadow: none;
     cursor: not-allowed;
 }
 
+.confirm:not(:disabled):active { transform: scale(.985); }
+
 .toast {
     position: fixed;
-    bottom: 25px;
+    z-index: 20;
     left: 50%;
-    transform: translateX(-50%);
-    background: #252d39;
-    border: 1px solid #536071;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 17px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    background: #202d3b;
     color: white;
-    padding: 12px 18px;
-    border-radius: 10px;
     font-size: 11px;
+    font-weight: 700;
+    text-align: center;
     opacity: 0;
     pointer-events: none;
+    transform: translate(-50%, 10px);
     transition: .2s;
-    white-space: nowrap;
-    z-index: 10;
 }
 
 .toast.show {
     opacity: 1;
+    transform: translate(-50%,0);
 }
 
-/* MOBILE */
+@keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 2px rgba(247,217,157,.1), 0 0 8px rgba(247,217,157,.15); }
+    50% { box-shadow: 0 0 0 3px rgba(247,217,157,.2), 0 0 18px rgba(247,217,157,.35); }
+}
 
-@media(max-width: 380px) {
-    body {
-        padding-left: 10px;
-        padding-right: 10px;
-    }
+@media(max-width:390px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    .pitch { min-height: 445px; padding-left: 3px; padding-right: 3px; }
+    .rows { min-height: 380px; gap: 8px; }
+    .slot { flex-basis: 57px; width: 57px; min-height: 84px; }
+    .slot .name { max-width: 52px; font-size: 7px; }
+    .slot .rating { font-size: 22px; }
+    .players { grid-template-columns: 1fr; }
+    .bench-players { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
 
-    .slot {
-        width: 56px;
-    }
-
-    .players {
-        grid-template-columns: 1fr;
-    }
-
-    .bench-players {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .live-stat-value {
-        font-size: 24px;
-    }
+@media(min-width:430px) {
+    .slot { flex-basis: 70px; width: 70px; }
 }
 </style>
 </head>
 
 <body>
-
 <main class="app">
 
 <header class="top">
-    <button class="back" onclick="goBack()">← Назад</button>
+    <button class="back" onclick="goBack()">← <span>НАЗАД</span></button>
     <div class="step">ЭТАП 02 / 05</div>
 </header>
 
-<div class="step">FC DRAFT · SQUAD BUILDER</div>
-
+<div class="eyebrow">FC DRAFT · SQUAD BUILDER</div>
 <h1>Собери свою<br>команду</h1>
+<p class="subtitle">Выбери футболистов на каждую позицию. Подбирай игроков с общими клубами, лигами и сборными, чтобы повысить сыгранность.</p>
 
-<p class="subtitle">
-    Нажми на позицию на поле, затем выбери подходящего футболиста.
-</p>
-
-<div class="progress">
-    <div class="progress-fill" id="progressFill"></div>
-</div>
-
-<div class="progress-text">
-    <span>ЗАПОЛНЕНИЕ СОСТАВА</span>
-    <strong id="progressText">0 / 11</strong>
-</div>
-
-<!-- РЕЙТИНГ И СЫГРАННОСТЬ ВО ВРЕМЯ СБОРКИ -->
-
-<div class="live-stats">
-
-    <div class="live-stat">
-        <div class="live-stat-label">РЕЙТИНГ КОМАНДЫ</div>
-        <div class="live-stat-value" id="teamRating">0.0</div>
-        <div class="live-stat-caption">Средний рейтинг основного состава</div>
+<div class="progress-wrap">
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text">
+        <span>СОСТАВ КОМАНДЫ</span>
+        <strong id="progressText">0 / 11</strong>
     </div>
-
-    <div class="live-stat">
-        <div class="live-stat-label">ВЫБРАНО ИГРОКОВ</div>
-        <div class="live-stat-value" id="selectedCount">0 / 11</div>
-        <div class="live-stat-caption">Основной состав</div>
-    </div>
-
 </div>
 
-<div class="chemistry-panel">
+<div class="stats">
+    <div class="stat">
+        <div class="stat-label">РЕЙТИНГ КОМАНДЫ</div>
+        <div class="stat-value" id="teamRating">0.0</div>
+        <div class="stat-caption">Средний рейтинг основы</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">ОСНОВНОЙ СОСТАВ</div>
+        <div class="stat-value" id="selectedCount">0 / 11</div>
+        <div class="stat-caption">Выбранные футболисты</div>
+    </div>
+</div>
 
-    <div class="chemistry-header">
+<div class="chemistry">
+    <div class="chemistry-head">
         <span>СЫГРАННОСТЬ КОМАНДЫ</span>
         <strong id="chemistryScore">0 / 100</strong>
     </div>
-
-    <div class="chemistry-progress">
-        <div class="chemistry-progress-fill" id="chemistryScoreFill"></div>
+    <div class="chemistry-track">
+        <div class="chemistry-fill" id="chemistryScoreFill"></div>
     </div>
-
 </div>
 
-<section class="pitch">
-
-    <div class="center-circle"></div>
-
-    <svg class="chemistry-lines" id="chemistryLines"></svg>
-
-    <div class="rows" id="pitchRows"></div>
-
-    <div class="pitch-label">FC DRAFT · YOUR SQUAD</div>
-
+<section class="pitch-shell">
+    <div class="pitch">
+        <div class="center-circle"></div>
+        <div class="penalty top"></div>
+        <div class="penalty bottom"></div>
+        <div class="goal top"></div>
+        <div class="goal bottom"></div>
+        <svg class="chemistry-lines" id="chemistryLines"></svg>
+        <div class="rows" id="pitchRows"></div>
+        <div class="pitch-label">FC DRAFT · YOUR STARTING XI</div>
+    </div>
 </section>
 
-<section class="bench-section">
-
-    <div class="bench-header">
+<section class="bench">
+    <div class="bench-head">
         <div class="bench-title">ЛАВКА ЗАПАСНЫХ</div>
         <div class="bench-counter" id="benchCounter">0 / 7</div>
     </div>
-
     <div class="bench-players" id="benchPlayers">
-        <div class="bench-empty">
-            Здесь появятся твои запасные игроки
-        </div>
+        <div class="bench-empty">Здесь появятся твои запасные игроки</div>
     </div>
-
 </section>
 
-<div class="section" id="playersTitle">Выбери вратаря</div>
+<div class="picker-head">
+    <div class="picker-kicker">ВЫБОР ФУТБОЛИСТОВ</div>
+    <h2 class="section" id="playersTitle">Выбери вратаря</h2>
+    <div class="picker-hint" id="pickerHint">Нажми на свободную позицию на поле, чтобы увидеть подходящих игроков.</div>
+</div>
 
 <div class="players" id="playersList"></div>
 
@@ -747,13 +806,13 @@ h1 {
 <div class="toast" id="toast"></div>
 
 <script>
-const tg = window.Telegram.WebApp;
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
 
-tg.ready();
-tg.expand();
-
-const formation =
-    sessionStorage.getItem("fcDraftFormation") || "4-3-3";
+const formation = sessionStorage.getItem("fcDraftFormation") || "4-3-3";
 
 const formations = {
     "4-3-3": [
@@ -762,14 +821,12 @@ const formations = {
         ["LB","CB","CB","RB"],
         ["GK"]
     ],
-
     "4-4-2": [
         ["ST","ST"],
         ["LM","CM","CM","RM"],
         ["LB","CB","CB","RB"],
         ["GK"]
     ],
-
     "4-2-3-1": [
         ["ST"],
         ["LAM","CAM","RAM"],
@@ -777,7 +834,6 @@ const formations = {
         ["LB","CB","CB","RB"],
         ["GK"]
     ],
-
     "3-5-2": [
         ["ST","ST"],
         ["LM","CM","CAM","CM","RM"],
@@ -790,7 +846,6 @@ const players = {{ players | tojson }};
 
 let selectedSlot = null;
 let squad = {};
-
 let bench = [];
 let benchMode = false;
 let selectedBenchIndex = null;
@@ -807,11 +862,8 @@ const benchPositions = [
 
 const positionCategories = {
     GK: ["GK"],
-
     DEF: ["LB","RB","CB","LWB","RWB"],
-
     MID: ["CDM","CM","CAM","LM","RM","LAM","RAM"],
-
     ATT: ["ST","CF","LW","RW","LF","RF"]
 };
 
@@ -819,364 +871,189 @@ function getPositions() {
     return formations[formation] || formations["4-3-3"];
 }
 
-/* FLAGS */
-
 function getNationFlag(nation) {
-
     const flags = {
-        france: "fr",
-        brazil: "br",
-        england: "gb",
-        norway: "no",
-        egypt: "eg",
-        belgium: "be",
-        spain: "es",
-        netherlands: "nl",
-        morocco: "ma",
-        south_korea: "kr",
-        uruguay: "uy",
-        germany: "de",
-        argentina: "ar",
-        portugal: "pt",
-        italy: "it",
-        ivory_coast: "ci",
-        switzerland: "ch",
-        slovenia: "si",
-        scotland: "gb",
-        croatia: "hr",
-        algeria: "dz",
-        georgia: "ge",
-        colombia: "co",
-        poland: "pl",
-        serbia: "rs",
-        nigeria: "ng",
-        cameroon: "cm",
-        costa_rica: "cr",
-        ecuador: "ec",
-        burkina_faso: "bf",
-        ukraine: "ua",
-        ghana: "gh",
-        denmark: "dk",
-        bosnia: "ba",
-        zambia: "zm",
-        jamaica: "jm",
-        usa: "us",
-        japan: "jp",
-        turkey: "tr",
-        ireland: "ie",
-        canada: "ca",
-        guinea: "gn",
-        russia: "ru"
+        france:"fr", brazil:"br", england:"gb", norway:"no",
+        egypt:"eg", belgium:"be", spain:"es", netherlands:"nl",
+        morocco:"ma", south_korea:"kr", uruguay:"uy", germany:"de",
+        argentina:"ar", portugal:"pt", italy:"it", ivory_coast:"ci",
+        switzerland:"ch", slovenia:"si", scotland:"gb", croatia:"hr",
+        algeria:"dz", georgia:"ge", colombia:"co", poland:"pl",
+        serbia:"rs", nigeria:"ng", cameroon:"cm", costa_rica:"cr",
+        ecuador:"ec", burkina_faso:"bf", ukraine:"ua", ghana:"gh",
+        denmark:"dk", bosnia:"ba", zambia:"zm", jamaica:"jm",
+        usa:"us", japan:"jp", turkey:"tr", ireland:"ie",
+        canada:"ca", guinea:"gn", russia:"ru"
     };
 
     const code = flags[String(nation || "").toLowerCase()];
+    if (!code) return '<span class="nation-unknown">🌍</span>';
 
-    if (!code) {
-        return '<span class="nation-unknown">🌍</span>';
-    }
-
-    return `
-        <img
-            class="nation-flag"
-            src="https://flagcdn.com/w40/${code}.png"
-            alt="Флаг сборной"
-            loading="lazy"
-        >
-    `;
+    return `<img class="nation-flag" src="https://flagcdn.com/w40/${code}.png" alt="Флаг сборной" loading="lazy">`;
 }
-
-/* TEAM RATING */
 
 function updateTeamRating() {
-
     const mainPlayers = Object.values(squad);
-
-    const total = mainPlayers.reduce(
-        (sum, player) => sum + Number(player.rating || 0),
-        0
-    );
-
-    const average = mainPlayers.length
-        ? (total / mainPlayers.length).toFixed(1)
-        : "0.0";
+    const total = mainPlayers.reduce((sum, player) => sum + Number(player.rating || 0), 0);
+    const average = mainPlayers.length ? (total / mainPlayers.length).toFixed(1) : "0.0";
 
     document.getElementById("teamRating").textContent = average;
-
-    document.getElementById("selectedCount").textContent =
-        mainPlayers.length + " / 11";
+    document.getElementById("selectedCount").textContent = mainPlayers.length + " / 11";
 }
 
-/* CHEMISTRY */
-
 function getChemistryPoints(a, b) {
-
     let points = 0;
-
-    if (a.club && a.club === b.club) {
-        points += 5;
-    }
-
-    if (a.nation && a.nation === b.nation) {
-        points += 3;
-    }
-
-    if (a.league && a.league === b.league) {
-        points += 2;
-    }
-
+    if (a.club && a.club === b.club) points += 5;
+    if (a.nation && a.nation === b.nation) points += 3;
+    if (a.league && a.league === b.league) points += 2;
     return points;
 }
 
 function getChemistryColor(a, b) {
-
     const points = getChemistryPoints(a, b);
-
     if (points >= 5) return "green";
     if (points > 0) return "yellow";
-
     return "red";
 }
 
-function updateChemistryScore() {
-
+function buildNeighbors() {
     const formationRows = getPositions();
     const neighbors = new Map();
 
     function addNeighbor(a, b) {
-
-        if (!neighbors.has(a)) {
-            neighbors.set(a, new Set());
-        }
-
-        if (!neighbors.has(b)) {
-            neighbors.set(b, new Set());
-        }
-
+        if (!neighbors.has(a)) neighbors.set(a, new Set());
+        if (!neighbors.has(b)) neighbors.set(b, new Set());
         neighbors.get(a).add(b);
         neighbors.get(b).add(a);
     }
 
-    const rows = formationRows.map((line, rowIndex) => {
-
-        return line.map((position, positionIndex) => ({
+    const rows = formationRows.map((line, rowIndex) =>
+        line.map((position, positionIndex) => ({
             key: position + "_" + rowIndex + "_" + positionIndex,
             x: positionIndex - (line.length - 1) / 2
-        }));
-
-    });
-
-    /* Соседи внутри одной линии */
+        }))
+    );
 
     rows.forEach(line => {
-
         for (let i = 0; i < line.length - 1; i++) {
             addNeighbor(line[i].key, line[i + 1].key);
         }
-
     });
 
-    /* Соседи между соседними линиями */
-
     for (let r = 0; r < rows.length - 1; r++) {
-
         const current = rows[r];
         const next = rows[r + 1];
 
         current.forEach(a => {
-
             let nearest = null;
             let minDistance = Infinity;
-
             next.forEach(b => {
-
                 const distance = Math.abs(a.x - b.x);
-
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = b;
                 }
-
             });
-
-            if (nearest) {
-                addNeighbor(a.key, nearest.key);
-            }
-
+            if (nearest) addNeighbor(a.key, nearest.key);
         });
 
         next.forEach(b => {
-
             let nearest = null;
             let minDistance = Infinity;
-
             current.forEach(a => {
-
                 const distance = Math.abs(a.x - b.x);
-
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = a;
                 }
-
             });
-
-            if (nearest) {
-                addNeighbor(nearest.key, b.key);
-            }
-
+            if (nearest) addNeighbor(nearest.key, b.key);
         });
-
     }
 
+    return neighbors;
+}
+
+function updateChemistryScore() {
+    const neighbors = buildNeighbors();
     let totalBestPoints = 0;
     const team = Object.entries(squad);
 
     team.forEach(([slot, player]) => {
-
         let bestPoints = 0;
-
         const adjacentSlots = neighbors.get(slot) || new Set();
 
         adjacentSlots.forEach(neighborSlot => {
-
             const neighbor = squad[neighborSlot];
-
             if (!neighbor) return;
-
-            const points = getChemistryPoints(player, neighbor);
-
-            bestPoints = Math.max(bestPoints, points);
-
+            bestPoints = Math.max(bestPoints, getChemistryPoints(player, neighbor));
         });
 
         totalBestPoints += bestPoints;
-
     });
 
     const score = team.length
         ? Math.round(totalBestPoints / (team.length * 10) * 100)
         : 0;
 
-    document.getElementById("chemistryScore").textContent =
-        score + " / 100";
-
-    document.getElementById("chemistryScoreFill").style.width =
-        score + "%";
-
+    document.getElementById("chemistryScore").textContent = score + " / 100";
+    document.getElementById("chemistryScoreFill").style.width = score + "%";
     return score;
 }
 
-/* BENCH RENDERING */
-
 function renderBench() {
+    const container = document.getElementById("benchPlayers");
+    document.getElementById("benchCounter").textContent = bench.length + " / 7";
 
-    const benchContainer = document.getElementById("benchPlayers");
-    const benchCounter = document.getElementById("benchCounter");
-
-    benchCounter.textContent = bench.length + " / 7";
-
-    if (bench.length === 0) {
-
-        benchContainer.innerHTML = `
-            <div class="bench-empty">
-                Здесь появятся твои запасные игроки
-            </div>
-        `;
-
+    if (!bench.length) {
+        container.innerHTML = '<div class="bench-empty">Здесь появятся твои запасные игроки</div>';
         return;
     }
 
-    benchContainer.innerHTML = bench.map((player, index) => {
-
+    container.innerHTML = bench.map((player, index) => {
         const slot = benchPositions[index];
         const selected = selectedBenchIndex === index;
 
         return `
-            <div
-                class="bench-card ${selected ? "bench-selected" : ""}"
-                onclick="selectBenchPlayer(${index})"
-            >
-
-                <div class="bench-rating">
-                    ${player.rating}
-                </div>
-
-                <div class="bench-position">
-                    ${slot ? slot.type : ""}
-                </div>
-
-                <div class="bench-name">
-                    ${player.name}
-                </div>
-
+            <div class="bench-card ${selected ? "bench-selected" : ""}" onclick="selectBenchPlayer(${index})">
+                <div class="bench-rating">${player.rating}</div>
+                <div class="bench-position">${slot ? slot.type : ""}</div>
+                <div class="bench-name">${escapeHTML(player.name)}</div>
                 ${getNationFlag(player.nation)}
-
             </div>
         `;
-
     }).join("");
 }
 
-/* DRAW CHEMISTRY CONNECTION */
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[char]);
+}
 
 function drawLink(keyA, keyB, rows, pitch, svg) {
-
     const a = squad[keyA];
     const b = squad[keyB];
-
     if (!a || !b) return;
 
-    const buttonA = rows.querySelector(
-        `[data-slot-key="${keyA}"]`
-    );
-
-    const buttonB = rows.querySelector(
-        `[data-slot-key="${keyB}"]`
-    );
-
+    const buttonA = rows.querySelector(`[data-slot-key="${keyA}"]`);
+    const buttonB = rows.querySelector(`[data-slot-key="${keyB}"]`);
     if (!buttonA || !buttonB) return;
 
     const pitchRect = pitch.getBoundingClientRect();
     const rectA = buttonA.getBoundingClientRect();
     const rectB = buttonB.getBoundingClientRect();
 
-    const link = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "line"
-    );
-
-    link.setAttribute(
-        "x1",
-        rectA.left + rectA.width / 2 - pitchRect.left
-    );
-
-    link.setAttribute(
-        "y1",
-        rectA.top + rectA.height / 2 - pitchRect.top
-    );
-
-    link.setAttribute(
-        "x2",
-        rectB.left + rectB.width / 2 - pitchRect.left
-    );
-
-    link.setAttribute(
-        "y2",
-        rectB.top + rectB.height / 2 - pitchRect.top
-    );
-
-    link.setAttribute(
-        "class",
-        getChemistryColor(a, b)
-    );
-
+    const link = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    link.setAttribute("x1", rectA.left + rectA.width / 2 - pitchRect.left);
+    link.setAttribute("y1", rectA.top + rectA.height / 2 - pitchRect.top);
+    link.setAttribute("x2", rectB.left + rectB.width / 2 - pitchRect.left);
+    link.setAttribute("y2", rectB.top + rectB.height / 2 - pitchRect.top);
+    link.setAttribute("class", getChemistryColor(a, b));
     svg.appendChild(link);
 }
 
-/* MAIN PITCH RENDER */
-
 function renderPitch() {
-
     const rowsElement = document.getElementById("pitchRows");
     const pitch = document.querySelector(".pitch");
     const svg = document.getElementById("chemistryLines");
@@ -1187,19 +1064,15 @@ function renderPitch() {
     const formationRows = getPositions();
 
     formationRows.forEach((line, rowIndex) => {
-
         const row = document.createElement("div");
         row.className = "line";
 
         line.forEach((position, positionIndex) => {
-
-            const key =
-                position + "_" + rowIndex + "_" + positionIndex;
-
+            const key = position + "_" + rowIndex + "_" + positionIndex;
             const player = squad[key];
-
             const button = document.createElement("button");
 
+            button.type = "button";
             button.className =
                 "slot" +
                 (selectedSlot === key ? " selected" : "") +
@@ -1209,31 +1082,24 @@ function renderPitch() {
             button.dataset.slotKey = key;
 
             if (player) {
-
                 button.innerHTML = `
                     <span class="pos">${position}</span>
-                    <span class="rating">${player.rating}</span>
-                    <span class="name">${player.name}</span>
+                    <span class="rating">${escapeHTML(player.rating)}</span>
+                    <span class="name">${escapeHTML(player.name)}</span>
                     ${getNationFlag(player.nation)}
                 `;
-
             } else {
-
                 button.innerHTML = `
                     <span class="pos">${position}</span>
                     <span class="empty">+</span>
                 `;
-
             }
 
             button.onclick = () => selectSlot(key, position);
-
             row.appendChild(button);
-
         });
 
         rowsElement.appendChild(row);
-
     });
 
     renderBench();
@@ -1241,304 +1107,180 @@ function renderPitch() {
     updateChemistryScore();
 
     const count = Object.keys(squad).length;
-
-    document.getElementById("progressText").textContent =
-        count + " / 11";
-
-    document.getElementById("progressFill").style.width =
-        (count / 11 * 100) + "%";
+    document.getElementById("progressText").textContent = count + " / 11";
+    document.getElementById("progressFill").style.width = (count / 11 * 100) + "%";
 
     document.getElementById("confirmButton").disabled =
         count !== 11 || bench.length !== 7;
 
-    /* Рисуем связи после отрисовки карточек */
-
     requestAnimationFrame(() => {
-
         const pitchRect = pitch.getBoundingClientRect();
-
-        svg.setAttribute(
-            "viewBox",
-            `0 0 ${pitchRect.width} ${pitchRect.height}`
-        );
-
-        /* Связи внутри одной линии */
+        svg.setAttribute("viewBox", `0 0 ${pitchRect.width} ${pitchRect.height}`);
 
         formationRows.forEach((line, rowIndex) => {
-
             for (let i = 0; i < line.length - 1; i++) {
-
                 const a = line[i] + "_" + rowIndex + "_" + i;
-
-                const b =
-                    line[i + 1] + "_" + rowIndex + "_" + (i + 1);
-
+                const b = line[i + 1] + "_" + rowIndex + "_" + (i + 1);
                 drawLink(a, b, rowsElement, pitch, svg);
-
             }
-
         });
 
-        /* Связи между соседними линиями */
-
         for (let r = 0; r < formationRows.length - 1; r++) {
-
             const current = formationRows[r];
             const next = formationRows[r + 1];
-
             const pairs = new Set();
 
             current.forEach((position, i) => {
-
                 const keyA = position + "_" + r + "_" + i;
-
-                const buttonA = rowsElement.querySelector(
-                    `[data-slot-key="${keyA}"]`
-                );
-
+                const buttonA = rowsElement.querySelector(`[data-slot-key="${keyA}"]`);
                 if (!buttonA) return;
 
-                const xA =
-                    buttonA.getBoundingClientRect().left +
-                    buttonA.offsetWidth / 2;
-
+                const xA = buttonA.getBoundingClientRect().left + buttonA.offsetWidth / 2;
                 let nearest = null;
                 let distance = Infinity;
 
                 next.forEach((nextPosition, j) => {
-
-                    const keyB =
-                        nextPosition + "_" + (r + 1) + "_" + j;
-
-                    const buttonB = rowsElement.querySelector(
-                        `[data-slot-key="${keyB}"]`
-                    );
-
+                    const keyB = nextPosition + "_" + (r + 1) + "_" + j;
+                    const buttonB = rowsElement.querySelector(`[data-slot-key="${keyB}"]`);
                     if (!buttonB) return;
 
-                    const xB =
-                        buttonB.getBoundingClientRect().left +
-                        buttonB.offsetWidth / 2;
-
+                    const xB = buttonB.getBoundingClientRect().left + buttonB.offsetWidth / 2;
                     const d = Math.abs(xA - xB);
 
                     if (d < distance) {
                         distance = d;
                         nearest = keyB;
                     }
-
                 });
 
-                if (nearest) {
-                    pairs.add(keyA + "|" + nearest);
-                }
-
+                if (nearest) pairs.add(keyA + "|" + nearest);
             });
 
             next.forEach((position, j) => {
-
-                const keyB =
-                    position + "_" + (r + 1) + "_" + j;
-
-                const buttonB = rowsElement.querySelector(
-                    `[data-slot-key="${keyB}"]`
-                );
-
+                const keyB = position + "_" + (r + 1) + "_" + j;
+                const buttonB = rowsElement.querySelector(`[data-slot-key="${keyB}"]`);
                 if (!buttonB) return;
 
-                const xB =
-                    buttonB.getBoundingClientRect().left +
-                    buttonB.offsetWidth / 2;
-
+                const xB = buttonB.getBoundingClientRect().left + buttonB.offsetWidth / 2;
                 let nearest = null;
                 let distance = Infinity;
 
                 current.forEach((currentPosition, i) => {
-
                     const keyA = currentPosition + "_" + r + "_" + i;
-
-                    const buttonA = rowsElement.querySelector(
-                        `[data-slot-key="${keyA}"]`
-                    );
-
+                    const buttonA = rowsElement.querySelector(`[data-slot-key="${keyA}"]`);
                     if (!buttonA) return;
 
-                    const xA =
-                        buttonA.getBoundingClientRect().left +
-                        buttonA.offsetWidth / 2;
-
+                    const xA = buttonA.getBoundingClientRect().left + buttonA.offsetWidth / 2;
                     const d = Math.abs(xA - xB);
 
                     if (d < distance) {
                         distance = d;
                         nearest = keyA;
                     }
-
                 });
 
-                if (nearest) {
-                    pairs.add(nearest + "|" + keyB);
-                }
-
+                if (nearest) pairs.add(nearest + "|" + keyB);
             });
 
             pairs.forEach(pair => {
-
                 const [a, b] = pair.split("|");
-
                 drawLink(a, b, rowsElement, pitch, svg);
-
             });
-
         }
-
     });
-
 }
-
-/* SELECT A SUBSTITUTE */
 
 function selectBenchPlayer(index) {
-
     if (bench.length !== 7) return;
 
-    if (selectedBenchIndex === index) {
-        selectedBenchIndex = null;
-    } else {
-        selectedBenchIndex = index;
-    }
-
+    selectedBenchIndex = selectedBenchIndex === index ? null : index;
     renderPitch();
+
+    document.getElementById("pickerHint").textContent =
+        selectedBenchIndex === null
+            ? "Нажми на запасного, чтобы выбрать его для замены."
+            : "Теперь нажми на подходящую позицию на поле для замены.";
 }
 
-/* SELECT A POSITION / MAKE A SUBSTITUTION */
-
 function selectSlot(key, position) {
-
-    /* Если запасной выбран — пробуем выполнить замену */
-
     if (selectedBenchIndex !== null) {
-
         const incoming = bench[selectedBenchIndex];
         const outgoing = squad[key];
 
-        if (!incoming || !outgoing) return;
+        if (!incoming || !outgoing) {
+            showToast("Выбери занятую позицию для замены");
+            return;
+        }
 
         const benchType = benchPositions[selectedBenchIndex].type;
 
-        /* Проверяем совместимость игровой линии */
-
         if (!positionCategories[benchType].includes(position)) {
-
             showToast("Этот игрок не подходит на данную позицию");
-
             return;
         }
 
         squad[key] = incoming;
         bench[selectedBenchIndex] = outgoing;
-
         selectedBenchIndex = null;
 
         renderPitch();
-
         showToast("Замена выполнена!");
-
+        document.getElementById("pickerHint").textContent =
+            "Состав можно менять до подтверждения.";
         return;
     }
 
-    /* Пока выбираем запасных, поле нельзя менять */
-
     if (benchMode) return;
-
     if (selectedSlot !== null) return;
-
     if (squad[key]) return;
 
     selectedSlot = key;
-
     renderPitch();
-
     renderPlayers(position);
 }
 
-/* SHOW AVAILABLE PLAYERS */
-
 function renderPlayers(position) {
-
     const list = document.getElementById("playersList");
     const title = document.getElementById("playersTitle");
+    const hint = document.getElementById("pickerHint");
 
     list.innerHTML = "";
-
     let available = [];
 
     if (benchMode) {
-
         const current = benchPositions[bench.length];
-
         if (!current) return;
 
         title.textContent = current.title;
-
-        const categories = positionCategories;
+        hint.textContent = "Выбери игрока нужной игровой линии для скамейки запасных.";
 
         available = players.filter(player =>
-
-            player.positions.some(pos =>
-                categories[current.type].includes(pos)
-            ) &&
-
-            !Object.values(squad).some(
-                selected => selected.id === player.id
-            ) &&
-
-            !bench.some(
-                selected => selected.id === player.id
-            )
-
+            player.positions.some(pos => positionCategories[current.type].includes(pos)) &&
+            !Object.values(squad).some(selected => selected.id === player.id) &&
+            !bench.some(selected => selected.id === player.id)
         );
-
     } else {
-
         title.textContent = "Выбери игрока · " + position;
+        hint.textContent = "Выбери одного из предложенных футболистов для этой позиции.";
 
         available = players.filter(player =>
-
             player.positions.includes(position) &&
-
-            !Object.values(squad).some(
-                selected => selected.id === player.id
-            ) &&
-
-            !bench.some(
-                selected => selected.id === player.id
-            )
-
+            !Object.values(squad).some(selected => selected.id === player.id) &&
+            !bench.some(selected => selected.id === player.id)
         );
-
     }
 
     if (!available.length) {
-
-        list.innerHTML = `
-            <div class="empty-state">
-                Подходящих игроков больше нет.
-            </div>
-        `;
-
+        list.innerHTML = '<div class="empty-state">Подходящих игроков больше нет. Попробуй другую позицию.</div>';
         return;
     }
 
-    const shuffled = [...available].sort(
-        () => Math.random() - 0.5
-    );
-
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
     const offered = shuffled.slice(0, 4);
 
     offered.forEach(player => {
-
         const button = document.createElement("button");
+        button.type = "button";
         button.className = "player";
 
         const ratingCard = document.createElement("div");
@@ -1562,200 +1304,124 @@ function renderPlayers(position) {
         flag.innerHTML = getNationFlag(player.nation);
 
         info.append(name, flag);
-
         button.append(ratingCard, info);
-
         button.onclick = () => choosePlayer(player);
-
         list.appendChild(button);
-
     });
-
 }
 
-/* CHOOSE PLAYER */
-
 function choosePlayer(player) {
-
-    /* Выбор запасных */
-
     if (benchMode) {
-
         if (bench.length >= 7) return;
 
         if (
             Object.values(squad).some(s => s.id === player.id) ||
             bench.some(s => s.id === player.id)
-        ) {
-            return;
-        }
+        ) return;
 
         bench.push(player);
-
         renderPitch();
 
         if (bench.length === 7) {
-
-            document.getElementById("playersTitle").textContent =
-                "Скамейка запасных готова!";
-
-            document.getElementById("playersList").innerHTML = `
-                <div class="empty-state">
-                    ✓ Все 7 запасных выбраны! Теперь можно завершить состав.
-                </div>
-            `;
-
+            document.getElementById("playersTitle").textContent = "Скамейка готова!";
+            document.getElementById("pickerHint").textContent =
+                "Все семь запасных выбраны. Теперь можно подтвердить состав.";
+            document.getElementById("playersList").innerHTML =
+                '<div class="empty-state">✓ Все 7 запасных выбраны! Состав готов к подтверждению.</div>';
             return;
         }
 
         renderPlayers(null);
-
         return;
     }
-
-    /* Выбор основного состава */
 
     if (!selectedSlot) return;
 
-    if (
-        Object.values(squad).some(s => s.id === player.id)
-    ) {
-        return;
-    }
+    if (Object.values(squad).some(s => s.id === player.id)) return;
 
     squad[selectedSlot] = player;
-
     selectedSlot = null;
 
     if (Object.keys(squad).length === 11) {
-
         benchMode = true;
-
-        document.getElementById("playersTitle").textContent =
-            "Выбор запасных";
-
+        document.getElementById("playersTitle").textContent = "Выбор запасных";
+        document.getElementById("pickerHint").textContent =
+            "Основной состав собран. Теперь выбери семь запасных в заданном порядке.";
         renderPitch();
         renderPlayers(null);
-
         return;
     }
 
     renderPitch();
 
-    document.getElementById("playersTitle").textContent =
-        "Игрок выбран";
-
-    document.getElementById("playersList").innerHTML = `
-        <div class="empty-state">
-            ✓ Отлично! Игрок добавлен в состав. Выбери следующую позицию на поле.
-        </div>
-    `;
-
+    document.getElementById("playersTitle").textContent = "Игрок добавлен";
+    document.getElementById("pickerHint").textContent =
+        "Отлично! Теперь выбери следующую свободную позицию на поле.";
+    document.getElementById("playersList").innerHTML =
+        '<div class="empty-state">✓ Футболист добавлен. Выбери следующую позицию на поле.</div>';
 }
-
-/* NAVIGATION */
 
 function goBack() {
     window.location.href = "/draft";
 }
 
-/* SAVE SQUAD */
-
 async function finishSquad() {
-
     if (Object.keys(squad).length !== 11) {
-
         alert("Сначала выбери 11 основных игроков.");
-
         return;
     }
 
     if (bench.length !== 7) {
-
         alert("Сначала выбери всех 7 запасных.");
-
         return;
     }
+
+    const button = document.getElementById("confirmButton");
+    button.disabled = true;
+    button.textContent = "СОХРАНЯЕМ СОСТАВ...";
 
     const chemistryScore = updateChemistryScore();
 
     try {
-
         const response = await fetch("/api/draft/save-squad", {
-
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-
                 draftId: sessionStorage.getItem("fcDraftId"),
-
                 squad: squad,
-
                 bench: bench,
-
                 formation: formation,
-
                 chemistryScore: chemistryScore
-
             })
-
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-
-            throw new Error(
-                data.error || "Ошибка сохранения состава"
-            );
-
+            throw new Error(data.error || "Ошибка сохранения состава");
         }
 
-        sessionStorage.setItem(
-            "fcDraftSquad",
-            JSON.stringify(squad)
-        );
-
-        sessionStorage.setItem(
-            "fcDraftBench",
-            JSON.stringify(bench)
-        );
-
-        sessionStorage.setItem(
-            "fcDraftChemistryScore",
-            data.chemistryScore
-        );
+        sessionStorage.setItem("fcDraftSquad", JSON.stringify(squad));
+        sessionStorage.setItem("fcDraftBench", JSON.stringify(bench));
+        sessionStorage.setItem("fcDraftChemistryScore", data.chemistryScore);
 
         window.location.href = "/team";
-
     } catch (error) {
-    alert("Ошибка сохранения: " + error.message);
-    console.error("FC DRAFT SAVE ERROR:", error);
+        alert("Ошибка сохранения: " + error.message);
+        console.error("FC DRAFT SAVE ERROR:", error);
+        button.disabled = false;
+        button.textContent = "ПОДТВЕРДИТЬ СОСТАВ →";
+    }
 }
-
-}
-
-/* TOAST */
 
 function showToast(message) {
-
     const toast = document.getElementById("toast");
-
     toast.textContent = message;
-
     toast.classList.add("show");
 
-    setTimeout(() => {
-        toast.classList.remove("show");
-    }, 2500);
-
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 2500);
 }
-
-/* START */
 
 console.log("FC DRAFT: скрипт запущен");
 console.log("Игроков загружено:", players.length);
@@ -1765,11 +1431,7 @@ console.log("Позиции:", getPositions());
 renderPitch();
 
 const formationRows = getPositions();
-
-const goalkeeperRow = formationRows.findIndex(
-    line => line.includes("GK")
-);
-
+const goalkeeperRow = formationRows.findIndex(line => line.includes("GK"));
 const goalkeeperIndex = formationRows[goalkeeperRow].indexOf("GK");
 
 selectSlot(
@@ -1779,7 +1441,6 @@ selectSlot(
 
 console.log("FC DRAFT: поле отрисовано");
 </script>
-
 </body>
 </html>
 
