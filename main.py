@@ -48,6 +48,8 @@ def api_auth():
         return jsonify({"error": "Ошибка авторизации Telegram"}), 401
 
     telegram_id = int(user["id"])
+    session.clear()
+    session["telegram_id"] = telegram_id
     username = user.get("username")
 
     with get_db_connection() as con:
