@@ -1,1 +1,273 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
+    <title>FC DRAFT</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+            background: #090d18;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .app {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #e8bd55;
+        }
+
+        .balance {
+            background: #191f30;
+            border: 1px solid #343c50;
+            padding: 10px 14px;
+            border-radius: 20px;
+            color: #f5cb65;
+            font-weight: bold;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        .welcome p {
+            color: #929bad;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .hero {
+            padding: 24px 18px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #263d37, #111e25);
+            border: 1px solid #526b4c;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .hero-icon {
+            font-size: 58px;
+            margin-bottom: 12px;
+        }
+
+        .hero h2 {
+            margin: 0 0 10px;
+            font-size: 23px;
+        }
+
+        .hero p {
+            color: #c1d0c4;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .main-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e6b94e, #f8d77e);
+            color: #17130a;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 25px 0 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            background: #151c2b;
+            border: 1px solid #273247;
+            border-radius: 14px;
+            padding: 15px 8px;
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            color: #f3cb69;
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .stat span {
+            color: #929bad;
+            font-size: 11px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .menu-item {
+            padding: 18px 12px;
+            background: #151c2b;
+            border: 1px solid #273247;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .menu-item div {
+            font-size: 27px;
+            margin-bottom: 9px;
+        }
+
+        .menu-item strong {
+            font-size: 14px;
+        }
+
+        .menu-item p {
+            color: #929bad;
+            font-size: 11px;
+            margin-bottom: 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #657084;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+
+        <header class="header">
+            <div class="logo">FC <span>DRAFT</span></div>
+            <div class="balance">🪙 0</div>
+        </header>
+
+        <section class="welcome">
+            <h1>Добро пожаловать!</h1>
+            <p>
+                Собери команду из лучших футболистов мира
+                и пройди пять матчей до победы.
+            </p>
+        </section>
+
+        <section class="hero">
+            <div class="hero-icon">⚽</div>
+            <h2>ТВОЙ ПУТЬ К ПОБЕДЕ</h2>
+            <p>
+                Создай уникальный состав, сразись
+                с соперниками и заработай монеты.
+            </p>
+
+            <button class="main-button" onclick="startDraft()">
+                СОЗДАТЬ DRAFT
+            </button>
+        </section>
+
+        <h2 class="section-title">Твоя статистика</h2>
+
+        <section class="stats">
+            <div class="stat">
+                <strong>0</strong>
+                <span>Матчей</span>
+            </div>
+
+            <div class="stat">
+                <strong>0</strong>
+                <span>Побед</span>
+            </div>
+
+            <div class="stat">
+                <strong>0</strong>
+                <span>Составов</span>
+            </div>
+        </section>
+
+        <h2 class="section-title">Игровое меню</h2>
+
+        <section class="menu">
+            <div class="menu-item">
+                <div>🎴</div>
+                <strong>Мои паки</strong>
+                <p>Открывай футболистов</p>
+            </div>
+
+            <div class="menu-item">
+                <div>⭐</div>
+                <strong>Коллекция</strong>
+                <p>Твои футболисты</p>
+            </div>
+
+            <div class="menu-item">
+                <div>🏆</div>
+                <strong>Рейтинг</strong>
+                <p>Лучшие игроки</p>
+            </div>
+
+            <div class="menu-item">
+                <div>📊</div>
+                <strong>Статистика</strong>
+                <p>Твои результаты</p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            FC DRAFT · FOOTBALL CHALLENGE
+        </footer>
+
+    </main>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+
+        tg.ready();
+        tg.expand();
+
+        function startDraft() {
+            alert("Система драфта скоро будет доступна!");
+        }
+    </script>
+</body>
+</html>
+
