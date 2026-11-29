@@ -243,6 +243,13 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:35px;line-height:1;margin
     border-radius: 10px;
     transition: width .4s ease;
 }
+    .nation-flag {
+    display: inline-block;
+    font-size: 24px;
+    line-height: 1;
+    margin-top: 5px;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+}
 </style>
 </head>
 <body>
@@ -643,7 +650,7 @@ function renderPlayers(position){
    </div>
    <div class="player-info">
     <strong>${player.name}</strong>
-    <span>${getNationFlag(player.nation)} Сборная</span>
+    <span class="nation-flag">${getNationFlag(player.nation)}</span>
    </div>
   `;
   button.onclick = ()=>choosePlayer(player);
