@@ -319,7 +319,15 @@ let squad = {};
 
 let bench = [];
 let benchMode = false;
-
+const benchPositions = [
+    { type: "GK", title: "Запасной вратарь" },
+    { type: "DEF", title: "Запасной защитник 1" },
+    { type: "DEF", title: "Запасной защитник 2" },
+    { type: "MID", title: "Запасной полузащитник 1" },
+    { type: "MID", title: "Запасной полузащитник 2" },
+    { type: "ATT", title: "Запасной нападающий 1" },
+    { type: "ATT", title: "Запасной нападающий 2" }
+];
 function getPositions(){
  return formations[formation] || formations["4-3-3"];
 }
@@ -803,15 +811,13 @@ function getNationFlag(nation) {
 
 function choosePlayer(player) {
 
-    // Режим выбора запасных
     if (benchMode) {
         if (bench.length >= 7) return;
 
-        const alreadySelected =
+        if (
             Object.values(squad).some(s => s.id === player.id) ||
-            bench.some(s => s.id === player.id);
-
-        if (alreadySelected) return;
+            bench.some(s => s.id === player.id)
+        ) return;
 
         bench.push(player);
 
@@ -823,7 +829,6 @@ function choosePlayer(player) {
 
             document.getElementById("playersList").innerHTML =
                 '<div class="empty-state">✓ Все 7 запасных выбраны! Теперь можно завершить состав.</div>';
-
             return;
         }
 
@@ -831,23 +836,19 @@ function choosePlayer(player) {
         return;
     }
 
-    // Режим выбора основных игроков
     if (!selectedSlot) return;
 
-    const alreadySelected = Object.values(squad).some(
-        s => s.id === player.id
-    );
-
-    if (alreadySelected) return;
+    if (Object.values(squad).some(s => s.id === player.id)) return;
 
     squad[selectedSlot] = player;
     selectedSlot = null;
 
     renderPitch();
 
-    // После выбора 11 основных начинаем выбирать запасных
     if (Object.keys(squad).length === 11) {
         benchMode = true;
+        document.getElementById("playersTitle").textContent =
+            "Выбор запасных";
         renderPlayers(null);
         return;
     }
