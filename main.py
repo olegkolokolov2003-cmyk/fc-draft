@@ -37,6 +37,9 @@ def players_page():
     players = player_data["players"]
 
     return render_template("players.html", players=players)
+    @web_app.get("/team")
+def team_page():
+    return render_template("team.html")
 
 
 async def start(
